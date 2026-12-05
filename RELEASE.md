@@ -28,11 +28,11 @@ Last full test: 5 Dec 2026, against the live API (`classkitapi.vaultsuite.store`
 
 ## Must do before release (blockers)
 
-1. **Turn on webhook signature enforcement.** A fake unsigned webhook is currently accepted.
+1. **Webhook signature enforcement: deferred (decision 5 Dec 2026, kept OFF for v1).** Accepted risk: someone who knows a location ID and product ID could send a fake "paid" webhook to grant credits. Signatures are still checked and failures are logged. Turn it on later with the steps below.
    - Check the server log for real HighLevel webhooks: you should see no `Webhook signature check FAILED` lines, and `GHL_WEBHOOK_ED25519_PUBLIC_KEY` must be set.
    - Then set `WEBHOOK_VERIFY_ENFORCE=true` and restart.
    - Verify: `curl -X POST https://classkitapi.vaultsuite.store/api/webhooks/ghl -H 'Content-Type: application/json' -d '{"type":"AppointmentCreate","locationId":"x"}'` must return **401**.
-2. **Redeploy the API** so `/health` shows the latest version: `"version": "0.1.0+d11348e"` or newer.
+2. ~~Redeploy the API~~ Done. `/health` shows `0.1.0+10e55e7`, `mock: false`.
 3. **Server env:** `LOG_WEBHOOK_PAYLOADS=false`, `GHL_MOCK=false`, `ALLOW_DEV_LOGIN=false`, long random `JWT_SECRET`.
 4. **Marketplace listing** (it showed "Mandatory steps 2/5"): fill in Profile, Support, Pricing and Review details, then submit the app for review. Use the copy in `LAUNCH-KIT.md`.
 5. **Pricing:** decide free launch vs. the $29/$59/$99 plans. App billing isn't built yet; until it is, the app is effectively free.
