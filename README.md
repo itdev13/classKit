@@ -69,12 +69,13 @@ Same model as HelmDesk. The marketplace charges the customer; StudioPass mirrors
 | Trial ends, no failure reported | After the trial plus a 4-day retry window, flipped to **active** (the marketplace sends nothing on a successful conversion) |
 | `APP_PAYMENT_STATUS` FAILED / COMPLETE | **past_due** (locked) / **active** (unlocked) |
 | `PLAN_CHANGE` | **active** on the new plan |
-| `UNINSTALL` | **canceled** (locked). Members, credits and history are kept |
+| `UNINSTALL` | **canceled** (locked). All data is kept for 7 days; reinstalling within that time restores everything |
+| 7 days after uninstall | `jobs/uninstallCleanup` permanently deletes the studio's StudioPass data (members, credits, ledger, packages, bookings, waitlists, workflow subscriptions, plan, tokens). `TrialLedger` is kept so the trial can't be reused. CRM contacts, appointments and payments are never touched |
 
 When the plan isn't active or trialing, every staff API returns **402 `SUBSCRIPTION_REQUIRED`** and the app
 shows the Subscribe screen: "Subscribe" (or "Update payment" after a failed payment) opens the marketplace
 page on the agency's own white-label domain, and "Check again" re-checks. Admins see a "Free trial · N days
-left" pill during the trial and a **Plan & billing** panel in Settings.
+left" pill during the trial and a **Plan & billing** panel in Settings, which also explains the 7-day data rule.
 
 Deliberately **not** locked, so members are never caught out by the studio's billing: webhooks (payments
 still add credits, bookings still take them), the check-in screen, the public schedule and workflow actions.

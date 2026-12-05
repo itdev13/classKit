@@ -40,6 +40,7 @@ Last full test: 5 Dec 2026, against the live API (`classkitapi.vaultsuite.store`
    - Subscribe the webhook to **PLAN_CHANGE** and **APP_PAYMENT_STATUS** (Marketplace → app → Webhooks).
    - Server env: `GHL_APP_ID`, `GHL_APP_VERSION_ID`, `PLAN_PRICE_USD=89`, `TRIAL_DAYS=3`.
    - **Your test sub-account has no plan record** (it was installed while the app was free), so with `SUBSCRIPTION_REQUIRED=true` it will show the Subscribe screen. Either reinstall it after the paid plan is live, or keep `SUBSCRIPTION_REQUIRED=false` until you're ready to charge.
+   - Data after uninstall: kept 7 days (`UNINSTALL_PURGE_DAYS`), then permanently deleted by the cleanup job; Settings › Plan & billing tells admins this.
    - Then test: install on a fresh sub-account → "Free trial · 3 days left" pill → Settings › Plan & billing shows the trial → uninstall → the app shows "Your StudioPass plan has ended".
 
 ## Scope for v1

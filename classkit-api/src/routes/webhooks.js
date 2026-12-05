@@ -83,7 +83,7 @@ router.post('/ghl', async (req, res) => {
         );
         await OAuthToken.deleteMany(locationId ? { locationId } : { companyId });
         await subscriptionService.setStatus({ locationId, companyId }, 'canceled', data);
-        // Keep members' credits — they paid for them. Just stop processing events until reinstall.
+        // Keep everything for UNINSTALL_PURGE_DAYS (7) so a reinstall restores the studio; jobs/uninstallCleanup deletes it after that.
         await Workspace.updateMany(locationId ? { locationId } : { companyId }, { $set: { active: false } });
         break;
       }

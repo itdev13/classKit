@@ -265,7 +265,7 @@ export default function Settings({ notify, onSaved }) {
             </div>
           </Section>
 
-          <Section id="plan" icon="ticket" title="Plan & billing" desc="Your StudioPass subscription for this sub-account.">
+          <Section id="plan" icon="ticket" title="Plan & billing" desc="Your subscription, and what happens to your data if you uninstall.">
             <PlanPanel notify={notify} />
           </Section>
         </div>

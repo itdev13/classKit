@@ -3,6 +3,7 @@ require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') }
 const logger = require('./utils/logger');
 const database = require('./config/database');
 const scheduler = require('./jobs/scheduler');
+const uninstallCleanup = require('./jobs/uninstallCleanup');
 const { createApp } = require('./app');
 
 async function start() {
@@ -32,7 +33,7 @@ async function start() {
   }
   if (!process.env.GHL_WEBHOOK_ED25519_PUBLIC_KEY) logger.warn('GHL_WEBHOOK_ED25519_PUBLIC_KEY not set — webhook signatures are not verified');
   await database.connect();
-  if (String(process.env.SCHEDULER_ENABLED ?? 'true').toLowerCase() !== 'false') scheduler.start();
+  if (String(process.env.SCHEDULER_ENABLED ?? 'true').toLowerCase() !== 'false') { scheduler.start(); uninstallCleanup.start(); }
   const port = process.env.PORT || 3030;
   createApp().listen(port, () => {
     logger.info('='.repeat(44));

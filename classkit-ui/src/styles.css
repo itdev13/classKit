@@ -589,3 +589,7 @@ textarea { resize: vertical; }
 .plan-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .plan-name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 @media (max-width: 520px) { .plan-head { flex-direction: column; } .plan-price { text-align: left; } }
+.retention { display: flex; gap: 10px; margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); }
+.retention > svg { flex: none; margin-top: 2px; }
+.retention b { color: inherit; }
+.retention p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }

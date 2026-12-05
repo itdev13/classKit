@@ -177,7 +177,8 @@ class SubscriptionService {
       isCurrent: current.status !== 'none' && clean(current.plan?.name) === p.name
     }));
     const [enrolUrl, upgradeUrl] = await Promise.all([buildUrl(locationId, 'enrol'), buildUrl(locationId, 'upgrade')]);
-    return { plans, current: { name: current.plan?.name, status: current.status, isTrial: current.isTrial, trialDaysLeft: current.trialDaysLeft, entitled: current.entitled }, enrolUrl, upgradeUrl, trialDays: TRIAL_DAYS() };
+    const dataRetentionDays = Number(process.env.UNINSTALL_PURGE_DAYS || 7);
+    return { plans, current: { name: current.plan?.name, status: current.status, isTrial: current.isTrial, trialDaysLeft: current.trialDaysLeft, entitled: current.entitled }, enrolUrl, upgradeUrl, trialDays: TRIAL_DAYS(), dataRetentionDays };
   }
 
   async ensureEntitled(locationId) {

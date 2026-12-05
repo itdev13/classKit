@@ -8,7 +8,7 @@ const open = (url) => { if (url) window.open(url, '_blank', 'noopener'); };
 const GATE_COPY = {
   none: ['Start your StudioPass plan', 'Subscribe to start selling packs, taking credits and running check-in for this studio.'],
   past_due: ['Your last payment didn’t go through', 'Update your payment to keep using StudioPass. Members’ credits and history are safe.'],
-  canceled: ['Your StudioPass plan has ended', 'Subscribe again to pick up where you left off. Members’ credits and history are safe.'],
+  canceled: ['Your StudioPass plan has ended', 'Subscribe again to pick up where you left off. After uninstalling, your studio’s data is kept for 7 days, then permanently deleted.'],
   inactive: ['Your StudioPass plan isn’t active', 'Subscribe to keep using StudioPass. Members’ credits and history are safe.']
 };
 
@@ -97,6 +97,13 @@ export function PlanPanel({ notify }) {
         <button className="btn" onClick={() => (data.upgradeUrl ? open(data.upgradeUrl) : notify?.('Manage billing from the app’s page in the marketplace.', false))}>
           <Icon name="link" size={14} /> Manage billing
         </button>
+      </div>
+      <div className="retention">
+        <Icon name="alert" size={16} />
+        <div>
+          <b>If you uninstall StudioPass</b>
+          <p>Your studio’s data (members, credits, packages, bookings, waitlists and history) is kept for <b>{data.dataRetentionDays || 7} days</b>. Reinstall within that time and everything is restored as it was. After {data.dataRetentionDays || 7} days it’s <b>permanently deleted</b> and can’t be recovered. Contacts, appointments and payments in your CRM are never touched.</p>
+        </div>
       </div>
     </div>
   );

@@ -92,3 +92,37 @@ test('public pages and webhooks keep working without a plan', async () => {
   const w = await hook({ type: 'AppointmentCreate', locationId: 'loc_none', appointment: { id: 'x', calendarId: 'c', contactId: 'k', startTime: new Date().toISOString() } });
   assert.equal(w.status, 200);
 });
+
+test('uninstall keeps data for 7 days, then deletes it; reinstalling in time keeps it', async () => {
+  const cleanup = require('../src/jobs/uninstallCleanup');
+  const Installation = require('../src/models/Installation');
+  const Workspace = require('../src/models/Workspace');
+  const Package = require('../src/models/Package');
+  const TrialLedger = require('../src/models/TrialLedger');
+  const eightDaysAgo = new Date(Date.now() - 8 * 24 * 3600e3);
+
+  for (const loc of ['loc_gone', 'loc_back']) {
+    await hook({ type: 'INSTALL', locationId: loc, planId: 'plan_89' });
+    const { token } = await login(loc);
+    await call('POST', '/api/packages', { name: 'Pack', kind: 'pack', credits: 5, validityDays: 30 }, token);
+    await hook({ type: 'UNINSTALL', locationId: loc });
+  }
+
+  // Day 1 after uninstall: nothing is deleted.
+  await cleanup.tick();
+  assert.equal(await Package.countDocuments({ locationId: 'loc_gone' }), 1);
+
+  // loc_back reinstalls, then both uninstalls are backdated past the window.
+  await hook({ type: 'INSTALL', locationId: 'loc_back', planId: 'plan_89' });
+  await Installation.updateMany({ locationId: { $in: ['loc_gone', 'loc_back'] } }, { $set: { uninstalledAt: eightDaysAgo } });
+  await cleanup.tick();
+
+  assert.equal(await Package.countDocuments({ locationId: 'loc_gone' }), 0, 'deleted after 7 days');
+  assert.equal(await Workspace.countDocuments({ locationId: 'loc_gone' }), 0);
+  assert.equal(await Subscription.countDocuments({ locationId: 'loc_gone' }), 0);
+  assert.equal(await TrialLedger.countDocuments({ locationId: 'loc_gone' }), 1, 'trial record is kept');
+  assert.equal(await Package.countDocuments({ locationId: 'loc_back' }), 1, 'reinstalled studio keeps its data');
+
+  const plans = (await call('GET', '/api/subscription/plans', null, (await login('loc_back')).token)).body;
+  assert.equal(plans.dataRetentionDays, 7);
+});
