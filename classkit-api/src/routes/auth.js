@@ -47,17 +47,20 @@ router.post('/verify', wrap(async (req, res) => {
     companyId = companyId || token.companyId;
   }
 
+  // Only HighLevel admins (or agency users) can own a fresh install. A staff user who happens to open
+  // ClassKit first must not become its admin.
+  const ghlAdmin = String(ctx?.role || '').toLowerCase() === 'admin' || String(ctx?.type || '').toLowerCase() === 'agency';
+  const devLogin = !ctx && String(process.env.ALLOW_DEV_LOGIN || '').toLowerCase() === 'true';
   const ws = await Workspace.findOneAndUpdate(
     { locationId },
-    { $setOnInsert: { locationId, companyId, installerUserId: userId, locationName: token?.locationName || null, timezone: token?.locationTimezone || 'UTC' } },
+    { $setOnInsert: { locationId, companyId, installerUserId: ghlAdmin ? userId : null, locationName: token?.locationName || null, timezone: token?.locationTimezone || 'UTC' } },
     { upsert: true, new: true, setDefaultsOnInsert: true }
   );
-  if (!ws.installerUserId && userId) { ws.installerUserId = userId; await ws.save(); }
+  if (!ws.installerUserId && userId && ghlAdmin) { ws.installerUserId = userId; await ws.save(); }
 
   const [currency] = await Promise.all([currencyService.detectQuick(ws), locationService.syncQuick(ws)]);
 
-  const isAdmin = !ws.setupComplete || (userId && (ws.installerUserId === userId || ws.adminUserIds.includes(userId))) ||
-    String(ctx?.role || '').toLowerCase() === 'admin' || String(ctx?.type || '').toLowerCase() === 'agency' || !ctx;
+  const isAdmin = ghlAdmin || devLogin || !!(userId && (ws.installerUserId === userId || ws.adminUserIds.includes(userId)));
   const role = isAdmin ? 'admin' : 'staff';
 
   res.json({

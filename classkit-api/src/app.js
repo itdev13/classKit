@@ -48,7 +48,13 @@ function createApp() {
     next();
   });
 
-  app.get('/health', (req, res) => res.json({ status: 'healthy', app: 'ClassKit', db: database.isConnected() ? 'connected' : 'down', mock: String(process.env.GHL_MOCK) === 'true' }));
+  const version = (() => {
+    const pkg = require('../package.json').version;
+    let sha = process.env.RELEASE_SHA || '';
+    if (!sha) { try { sha = require('child_process').execSync('git rev-parse --short HEAD', { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (_) { /* not a git checkout */ } }
+    return sha ? `${pkg}+${sha}` : pkg;
+  })();
+  app.get('/health', (req, res) => res.json({ status: 'healthy', app: 'ClassKit', version, db: database.isConnected() ? 'connected' : 'down', mock: String(process.env.GHL_MOCK) === 'true' }));
 
   const gate = [requireAuth, loadWorkspace];
   app.use('/oauth', require('./routes/oauth'));

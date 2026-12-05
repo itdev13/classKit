@@ -358,3 +358,27 @@ test('staff (non-admin) users cannot change settings; brand input is validated',
   assert.equal(ok.status, 200);
   assert.deepEqual([ok.body.settings.brand.name, ok.body.settings.brand.color, ok.body.settings.brand.logoUrl], ['Sunrise Yoga', '#0F766E', png]);
 });
+
+test('a staff user who opens a fresh install first does not become its admin', async () => {
+  const CryptoJS = require('crypto-js');
+  const prevKey = process.env.GHL_SSO_KEY;
+  process.env.GHL_SSO_KEY = 'test-sso-key';
+  const sso = (ctx) => call('POST', '/api/auth/verify', { encryptedData: CryptoJS.AES.encrypt(JSON.stringify(ctx), 'test-sso-key').toString() }, { auth: false });
+  try {
+    const OAuthToken = require('../src/models/OAuthToken');
+    await OAuthToken.create({ locationId: 'loc_fresh', companyId: 'co1', tokenType: 'location', accessToken: 'x', refreshToken: 'y', expiresAt: new Date(Date.now() + 864e5), isActive: true });
+    const staff = await sso({ activeLocation: 'loc_fresh', userId: 'u_staff', userName: 'Front Desk', role: 'user', type: 'account' });
+    assert.equal(staff.body.user.role, 'staff');
+    assert.equal((await Workspace.findOne({ locationId: 'loc_fresh' })).installerUserId, null);
+    const admin = await sso({ activeLocation: 'loc_fresh', userId: 'u_admin', userName: 'Owner', role: 'admin', type: 'account' });
+    assert.equal(admin.body.user.role, 'admin');
+    assert.equal((await Workspace.findOne({ locationId: 'loc_fresh' })).installerUserId, 'u_admin');
+    const agency = await sso({ activeLocation: 'loc_fresh', userId: 'u_agency', userName: 'Agency', role: 'user', type: 'agency' });
+    assert.equal(agency.body.user.role, 'admin');
+  } finally { process.env.GHL_SSO_KEY = prevKey; }
+});
+
+test('health reports a version', async () => {
+  const r = await fetch(base + '/health').then((x) => x.json());
+  assert.match(r.version, /^\d+\.\d+\.\d+/);
+});
