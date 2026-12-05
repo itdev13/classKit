@@ -33,10 +33,13 @@ Last full test: 5 Dec 2026, against the live API (`classkitapi.vaultsuite.store`
    - Then set `WEBHOOK_VERIFY_ENFORCE=true` and restart.
    - Verify: `curl -X POST https://classkitapi.vaultsuite.store/api/webhooks/ghl -H 'Content-Type: application/json' -d '{"type":"AppointmentCreate","locationId":"x"}'` must return **401**.
 2. **Redeploy the API** so `/health` shows the latest version: `"version": "0.1.0+d11348e"` or newer.
-3. **Reinstall ClassKit on the test sub-account** and check that the ClassKit workflow triggers and actions appear in Automation › Workflows. They didn't appear in the current install, which predates them. Then run one real workflow: trigger *Member checked in* → action *Add class credits* (1).
-4. **Server env:** `LOG_WEBHOOK_PAYLOADS=false`, `GHL_MOCK=false`, `ALLOW_DEV_LOGIN=false`, long random `JWT_SECRET`.
-5. **Marketplace listing** (it showed "Mandatory steps 2/5"): fill in Profile, Support, Pricing and Review details, then submit the app for review. Use the copy in `LAUNCH-KIT.md`.
-6. **Pricing:** decide free launch vs. the $29/$59/$99 plans. App billing isn't built yet; until it is, the app is effectively free.
+3. **Server env:** `LOG_WEBHOOK_PAYLOADS=false`, `GHL_MOCK=false`, `ALLOW_DEV_LOGIN=false`, long random `JWT_SECRET`.
+4. **Marketplace listing** (it showed "Mandatory steps 2/5"): fill in Profile, Support, Pricing and Review details, then submit the app for review. Use the copy in `LAUNCH-KIT.md`.
+5. **Pricing:** decide free launch vs. the $29/$59/$99 plans. App billing isn't built yet; until it is, the app is effectively free.
+
+## Scope for v1
+
+v1 is the ClassKit custom page in the sub-account (Classes, Members, Packages, Reports, Settings), plus its kiosk and schedule links. Workflow triggers and actions are **optional** for v1. If you keep them, reinstall the app so they show up in Automation › Workflows, and test one (*Member checked in* → *Add class credits*).
 
 ## Should do
 
