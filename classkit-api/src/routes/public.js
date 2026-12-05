@@ -101,13 +101,16 @@ router.get('/kiosk/:token', wrap(async (req, res) => {
 router.post('/kiosk/:token/checkin', writeLimiter, wrap(async (req, res) => {
   const ws = await byKiosk(req.params.token);
   const d = memberService.digits(req.body?.phone);
-  if (d.length < 7) return res.status(400).json({ success: false, error: 'Enter the mobile number you booked with' });
+  if (d.length < 7 || d.length > 15) return res.status(400).json({ success: false, error: 'Enter the mobile number you booked with' });
 
-  let contactIds = (await Member.find({ locationId: ws.locationId, phoneDigits: d }).select('contactId').lean()).map((m) => m.contactId);
+  // Match on the last 7 digits, then confirm the full number (works with or without country code).
+  const tail = d.slice(-7);
+  const candidates = await Member.find({ locationId: ws.locationId, phoneDigits: new RegExp(`${tail}$`) }).select('contactId phone phoneDigits').lean();
+  let contactIds = candidates.filter((m) => memberService.samePhone(m.phone || m.phoneDigits, d)).map((m) => m.contactId);
   if (!contactIds.length) {
     try {
-      const found = await ghlService.searchContactsByPhone(ws.locationId, d);
-      contactIds = found.filter((c) => memberService.digits(c.phone) === d).map((c) => c.id);
+      const found = await ghlService.searchContactsByPhone(ws.locationId, tail);
+      contactIds = found.filter((c) => memberService.samePhone(c.phone, d)).map((c) => c.id || c._id);
     } catch (_) { /* fall through */ }
   }
   if (!contactIds.length) return res.status(404).json({ success: false, code: 'NOT_FOUND', error: "We couldn't find that number. Please see the front desk." });

@@ -8,7 +8,20 @@ const logger = require('../utils/logger');
 
 const TAGS = { active: 'classkit-active', empty: 'classkit-no-credits', unlimited: 'classkit-unlimited', low: 'classkit-low-credits' };
 
-function digits(phone) { return String(phone || '').replace(/\D/g, '').slice(-10); }
+/** Phone → digits only, without trunk/international leading zeros ("+61 0412…", "00 44…", "0412…"). */
+function digits(phone) { return String(phone || '').replace(/\D/g, '').replace(/^0+/, ''); }
+
+/**
+ * Same phone, whatever the format: with or without country code or a leading 0.
+ * "0412 345 678" (typed in Australia) matches "+61 412 345 678" (stored in HighLevel);
+ * "555 010 0001" matches "+1 555 010 0001". The shorter number must be the tail of the longer
+ * one and at least 7 digits, so different people don't collide.
+ */
+function samePhone(a, b) {
+  const x = digits(a); const y = digits(b);
+  if (x.length < 7 || y.length < 7) return false;
+  return x.length >= y.length ? x.endsWith(y) : y.endsWith(x);
+}
 
 /** Ensure a Member row exists, hydrating name/phone from GHL the first time we see a contact. */
 async function ensure(locationId, contactId, hint = {}) {
@@ -85,4 +98,4 @@ async function syncToGhl(ws, member) {
   }
 }
 
-module.exports = { ensure, refresh, digits, TAGS };
+module.exports = { samePhone, ensure, refresh, digits, TAGS };

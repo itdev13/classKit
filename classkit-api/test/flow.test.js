@@ -382,3 +382,34 @@ test('health reports a version', async () => {
   const r = await fetch(base + '/health').then((x) => x.json());
   assert.match(r.version, /^\d+\.\d+\.\d+/);
 });
+
+test('phone matching works across countries, with or without country code / leading 0', () => {
+  const { samePhone } = require('../src/services/memberService');
+  const yes = [
+    ['+61 412 345 678', '0412 345 678'],   // Australia: local with trunk 0
+    ['+61 412 345 678', '61412345678'],    // Australia: with country code, no +
+    ['+44 7700 900123', '07700 900123'],   // UK
+    ['+91 98765 43210', '9876543210'],     // India
+    ['+1 (555) 010-0001', '5550100001'],   // US/Canada
+    ['+65 9123 4567', '91234567'],         // Singapore (8 digits)
+    ['+353 85 123 4567', '085 123 4567'],  // Ireland
+    ['+971 50 123 4567', '0501234567']     // UAE
+  ];
+  for (const [stored, typed] of yes) assert.equal(samePhone(stored, typed), true, `${stored} vs ${typed}`);
+  const no = [
+    ['+61 412 345 678', '0412 345 679'],   // different number
+    ['+1 555 010 0001', '010 0001'],       // too short to be safe
+    ['+44 7700 900123', '+44 7700 900124']
+  ];
+  for (const [stored, typed] of no) assert.equal(samePhone(stored, typed), false, `${stored} vs ${typed}`);
+});
+
+test('kiosk checks in a member who types a local number when HighLevel stored it with the country code', async () => {
+  await creditService.grant({ locationId: LOC, contactId: 'c_au', credits: 3, validityDays: 30, kind: 'manual', idempotencyKey: 'au-grant' });
+  await Member.updateOne({ locationId: LOC, contactId: 'c_au' }, { $set: { name: 'Olivia Brown', phone: '+61 412 345 678', phoneDigits: '61412345678' } }, { upsert: true });
+  await hook(appt('au_1', 'c_au', inHours(0.5)));
+  const ws = await Workspace.findOne({ locationId: LOC });
+  const r = await call('POST', `/api/public/kiosk/${ws.kioskToken}/checkin`, { phone: '0412 345 678' }, { auth: false });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.firstName, 'Olivia');
+});

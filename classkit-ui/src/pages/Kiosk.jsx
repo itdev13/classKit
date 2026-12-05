@@ -4,12 +4,16 @@ import { fmtTime } from '../lib/format.js';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'back'];
 
+// Neutral grouping that reads well in any country: 10 digits as 3-3-4, otherwise groups of 3 from the end.
 function pretty(d) {
-  const x = d.slice(0, 10);
-  if (x.length <= 3) return x;
-  if (x.length <= 6) return `(${x.slice(0, 3)}) ${x.slice(3)}`;
-  return `(${x.slice(0, 3)}) ${x.slice(3, 6)}-${x.slice(6)}`;
+  if (!d) return '';
+  if (d.length === 10) return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+  const groups = [];
+  for (let i = d.length; i > 0; i -= 3) groups.unshift(d.slice(Math.max(0, i - 3), i));
+  return groups.join(' ');
 }
+const MIN = 7;
+const MAX = 15;
 
 /** Front-desk tablet. Members type their mobile number and get checked into their class. */
 export default function Kiosk({ token }) {
@@ -31,7 +35,7 @@ export default function Kiosk({ token }) {
   };
 
   const submit = async () => {
-    if (digits.length < 10 || busy) return;
+    if (digits.length < MIN || busy) return;
     setBusy(true);
     try {
       const r = await api.kioskCheckIn(token, digits);
@@ -46,7 +50,7 @@ export default function Kiosk({ token }) {
     if (result) reset();
     if (k === 'clear') return setDigits('');
     if (k === 'back') return setDigits((d) => d.slice(0, -1));
-    setDigits((d) => (d.length >= 10 ? d : d + k));
+    setDigits((d) => (d.length >= MAX ? d : d + k));
   };
 
   useEffect(() => {
@@ -101,8 +105,8 @@ export default function Kiosk({ token }) {
         ) : (
           <div className="kiosk-card">
             <h2>Check in for your class</h2>
-            <p className="kiosk-sub">Enter the mobile number you booked with</p>
-            <div className={`kiosk-display${digits ? '' : ' empty'}`} aria-live="polite">{digits ? pretty(digits) : '(555) 000-0000'}</div>
+            <p className="kiosk-sub">Enter the mobile number you booked with. Country code is optional.</p>
+            <div className={`kiosk-display${digits ? '' : ' empty'}`} aria-live="polite">{digits ? pretty(digits) : 'Mobile number'}</div>
             <div className="kiosk-pad">
               {KEYS.map((k) => (
                 <button key={k} className={`key ${k.length > 1 ? 'fn' : ''}`} onClick={() => press(k)} aria-label={k === 'back' ? 'Delete' : k}>
@@ -110,7 +114,7 @@ export default function Kiosk({ token }) {
                 </button>
               ))}
             </div>
-            <button className="kiosk-go" disabled={digits.length < 10 || busy} onClick={submit}>{busy ? 'Checking…' : 'Check in'}</button>
+            <button className="kiosk-go" disabled={digits.length < MIN || busy} onClick={submit}>{busy ? 'Checking…' : 'Check in'}</button>
           </div>
         )}
 
