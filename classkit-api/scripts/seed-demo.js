@@ -79,6 +79,6 @@ const PEOPLE = [
   console.log(`Seeded demo studio "${LOC}".`);
   console.log(`Admin UI:  http://localhost:5175/?locationId=${LOC}`);
   const s = (await call('GET', '/api/settings')).settings;
-  console.log(`Kiosk:     ${s.kioskUrl}   (try 555-010-1001)`);
+  console.log(`Check-in:  ${s.kioskUrl}   (try 555-010-1001)`);
   console.log(`Schedule:  ${s.scheduleUrl}`);
 })().catch((e) => { console.error(e.message); process.exit(1); });

@@ -434,3 +434,8 @@ test('kiosk asks for the country code when two members share the same local digi
   assert.equal((await Booking.findOne({ appointmentId: 'amb_us' })).status, 'booked');
 });
 function memberDigits(p) { return require('../src/services/memberService').digits(p); }
+
+test('check-in screen links use /checkin/', async () => {
+  const s = (await call('GET', '/api/settings')).body.settings;
+  assert.match(s.kioskUrl, /\/checkin\/[a-f0-9]{32}$/);
+});

@@ -11,7 +11,7 @@ const POLICY_KEYS = ['cancelWindowHours', 'blockWithoutCredits', 'autoNoShowMinu
 
 function publicLinks(ws) {
   const base = (process.env.UI_BASE_URL || '').replace(/\/$/, '');
-  return { kioskUrl: `${base}/kiosk/${ws.kioskToken}`, scheduleUrl: `${base}/s/${ws.publicSlug}` };
+  return { kioskUrl: `${base}/checkin/${ws.kioskToken}`, scheduleUrl: `${base}/s/${ws.publicSlug}` };
 }
 
 function view(ws) {

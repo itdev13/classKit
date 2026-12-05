@@ -7,7 +7,7 @@ import './styles.css';
 
 // Three surfaces from one bundle: the embedded admin app, the front-desk kiosk, the public schedule.
 const path = window.location.pathname;
-const kiosk = path.match(/^\/kiosk\/([^/]+)/);
+const kiosk = path.match(/^\/(?:checkin|kiosk)\/([^/]+)/); // /kiosk/ = old links, still supported
 const sched = path.match(/^\/s\/([^/]+)/);
 
 /** Never leave a blank page: show what broke and a way out. */
