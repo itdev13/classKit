@@ -413,3 +413,24 @@ test('kiosk checks in a member who types a local number when HighLevel stored it
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.firstName, 'Olivia');
 });
+
+test('kiosk asks for the country code when two members share the same local digits', async () => {
+  const ws = await Workspace.findOne({ locationId: LOC });
+  const url = `/api/public/kiosk/${ws.kioskToken}/checkin`;
+  for (const [cid, phone] of [['c_us', '+1 555 777 0101'], ['c_uk', '+44 555 777 0101']]) {
+    await creditService.grant({ locationId: LOC, contactId: cid, credits: 2, validityDays: 30, kind: 'manual', idempotencyKey: `amb-${cid}` });
+    await Member.updateOne({ locationId: LOC, contactId: cid }, { $set: { name: cid === 'c_us' ? 'Amy US' : 'Ben UK', phone, phoneDigits: memberDigits(phone) } }, { upsert: true });
+  }
+  await hook(appt('amb_us', 'c_us', inHours(0.4)));
+  await hook(appt('amb_uk', 'c_uk', inHours(0.4)));
+  const short = await call('POST', url, { phone: '555 777 0101' }, { auth: false });
+  assert.equal(short.status, 409);
+  assert.equal(short.body.code, 'AMBIGUOUS_PHONE');
+  assert.equal((await Booking.findOne({ appointmentId: 'amb_us' })).status, 'booked'); // nobody checked in by guessing
+  const uk = await call('POST', url, { phone: '+44 555 777 0101' }, { auth: false });
+  assert.equal(uk.status, 200);
+  assert.equal(uk.body.firstName, 'Ben');
+  assert.equal((await Booking.findOne({ appointmentId: 'amb_uk' })).status, 'attended');
+  assert.equal((await Booking.findOne({ appointmentId: 'amb_us' })).status, 'booked');
+});
+function memberDigits(p) { return require('../src/services/memberService').digits(p); }

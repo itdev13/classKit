@@ -42,7 +42,7 @@ export default function Kiosk({ token }) {
       showResult({ ok: true, ...r });
       load();
     } catch (e) {
-      showResult({ ok: false, message: e.message });
+      showResult({ ok: false, message: e.message, code: e.code });
     } finally { setBusy(false); }
   };
 
@@ -94,9 +94,11 @@ export default function Kiosk({ token }) {
             ) : (
               <>
                 <div className="kiosk-tick bad">!</div>
-                <h2>We couldn't check you in</h2>
+                <h2>{result.code === 'AMBIGUOUS_PHONE' ? 'Please add your country code' : "We couldn't check you in"}</h2>
                 <p className="kiosk-sub big">{result.message}</p>
-                {!/front desk/i.test(result.message || '') && <p className="kiosk-sub">Check the number, or ask at the front desk.</p>}
+                {result.code === 'AMBIGUOUS_PHONE'
+                  ? <p className="kiosk-sub">For example +44 for the UK or +61 for Australia, then your number.</p>
+                  : !/front desk/i.test(result.message || '') && <p className="kiosk-sub">Check the number, or ask at the front desk.</p>}
               </>
             )}
             <button className="kiosk-done" onClick={reset}>{result.ok ? 'Done' : 'Try again'}</button>

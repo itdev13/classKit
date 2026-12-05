@@ -106,13 +106,27 @@ router.post('/kiosk/:token/checkin', writeLimiter, wrap(async (req, res) => {
   // Match on the last 7 digits, then confirm the full number (works with or without country code).
   const tail = d.slice(-7);
   const candidates = await Member.find({ locationId: ws.locationId, phoneDigits: new RegExp(`${tail}$`) }).select('contactId phone phoneDigits').lean();
-  let contactIds = candidates.filter((m) => memberService.samePhone(m.phone || m.phoneDigits, d)).map((m) => m.contactId);
-  if (!contactIds.length) {
+  let matches = candidates.filter((m) => memberService.samePhone(m.phone || m.phoneDigits, d))
+    .map((m) => ({ id: m.contactId, digits: memberService.digits(m.phone || m.phoneDigits) }));
+  if (!matches.length) {
     try {
       const found = await ghlService.searchContactsByPhone(ws.locationId, tail);
-      contactIds = found.filter((c) => memberService.samePhone(c.phone, d)).map((c) => c.id || c._id);
+      matches = found.filter((c) => memberService.samePhone(c.phone, d)).map((c) => ({ id: c.id || c._id, digits: memberService.digits(c.phone) }));
     } catch (_) { /* fall through */ }
   }
+  // Different people whose numbers only differ in the country code (e.g. +1 555 010 0001 and
+  // +44 555 010 0001) both match a short number. Never guess: an exact full-number match wins;
+  // otherwise ask for the country code. (Identical numbers are treated as the same person.)
+  const distinct = new Set(matches.map((m) => m.digits));
+  if (distinct.size > 1) {
+    const exact = matches.filter((m) => m.digits === d);
+    if (!exact.length) {
+      return res.status(409).json({ success: false, code: 'AMBIGUOUS_PHONE',
+        error: 'More than one member has a number ending in these digits. Please enter your full number with the country code.' });
+    }
+    matches = exact;
+  }
+  const contactIds = [...new Set(matches.map((m) => m.id))];
   if (!contactIds.length) return res.status(404).json({ success: false, code: 'NOT_FOUND', error: "We couldn't find that number. Please see the front desk." });
 
   const now = Date.now();
