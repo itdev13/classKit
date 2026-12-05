@@ -566,3 +566,6 @@ textarea { resize: vertical; }
   .tpl-label { padding-top: 0; }
   .brand-editor { grid-template-columns: 1fr; }
 }
+
+.spin { display: inline-flex; animation: spin .8s linear infinite; }
+.row.between.section-label { margin-bottom: 0; }

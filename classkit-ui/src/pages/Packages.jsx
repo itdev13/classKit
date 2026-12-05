@@ -70,12 +70,27 @@ function PackageModal({ pkg, notify, onClose, onSaved }) {
     calendarIds: pkg.calendarIds || [], active: pkg.active ?? true
   });
   const [products, setProducts] = useState(null);
+  const [productsErr, setProductsErr] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const [calendars, setCalendars] = useState([]);
   const [saving, setSaving] = useState(false);
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
 
+  // Products are read live from HighLevel each time; nothing is stored or synced.
+  const loadProducts = async (manual = false) => {
+    setRefreshing(true); setProductsErr('');
+    try {
+      const r = await api.products();
+      setProducts(r.products);
+      if (manual) notify(`${r.products.length} product${r.products.length === 1 ? '' : 's'} loaded from HighLevel`);
+    } catch (e) {
+      setProducts((cur) => cur || []);
+      setProductsErr(e.message || 'Could not load products from HighLevel');
+    } finally { setRefreshing(false); }
+  };
+
   useEffect(() => {
-    api.products().then((r) => setProducts(r.products)).catch(() => setProducts([]));
+    loadProducts();
     api.settings().then((r) => setCalendars(r.settings.calendars.filter((c) => c.usesCredits))).catch(() => {});
   }, []);
 
@@ -117,9 +132,15 @@ function PackageModal({ pkg, notify, onClose, onSaved }) {
         <Field label={`Price (${getCurrency()})`} hint="For reports only — HighLevel charges the card."><NumberInput min="0" step="1" value={f.priceUsd} onChange={(v) => set('priceUsd', v)} /></Field>
       </div>
 
-      <h4 className="section-label">Linked HighLevel products</h4>
-      <p className="muted small">When a contact pays for one of these (checkout, payment link, invoice), they get this package.</p>
-      {!products ? <Spinner full={false} /> : products.length === 0 ? <p className="small warn-text">No products found in Payments → Products. Create one there first.</p> : (
+      <div className="row between section-label">
+        <h4>Linked HighLevel products</h4>
+        <button type="button" className="btn sm ghost" onClick={() => loadProducts(true)} disabled={refreshing} title="Reload products from HighLevel">
+          <span className={refreshing ? 'spin' : ''}><Icon name="refresh" size={14} /></span> {refreshing ? 'Refreshing…' : 'Refresh'}
+        </button>
+      </div>
+      <p className="muted small">When a contact pays for one of these (checkout, payment link, invoice), they get this package. Created a new product? Click Refresh.</p>
+      {productsErr && <p className="small danger-text">{productsErr}</p>}
+      {!products ? <Spinner full={false} /> : products.length === 0 ? <p className="small warn-text">No products found in Payments › Products. Create one there, then click Refresh.</p> : (
         <div className="check-list">
           {products.map((p) => (
             <label key={p.productId} className="check">
