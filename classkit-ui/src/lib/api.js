@@ -4,6 +4,9 @@ let sessionToken = null;
 export function setToken(t) { if (t && typeof t === 'string') sessionToken = t; }
 
 // Same conservative 401 recovery as HelmDesk: re-run the SSO handshake once, never escalate.
+let paywallHandler = null;
+export function setPaywallHandler(fn) { paywallHandler = fn; }
+
 let refreshHandler = null;
 let inFlight = null;
 export function setRefreshHandler(fn) { refreshHandler = fn; }
@@ -25,6 +28,7 @@ async function request(path, { method = 'GET', body, params, auth = true, _retri
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.success === false) {
+    if (res.status === 402 && data.code === 'SUBSCRIPTION_REQUIRED' && paywallHandler) paywallHandler();
     const err = new Error(data.error || `Request failed (${res.status})`);
     err.status = res.status;
     err.code = data.code;
@@ -38,6 +42,9 @@ const rid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) 
 export const api = {
   verify: (payload) => request('/api/auth/verify', { method: 'POST', body: payload, auth: false }),
   authorizeUrl: () => `${BASE}/oauth/authorize`,
+
+  subscription: () => request('/api/subscription/status'),
+  plans: () => request('/api/subscription/plans'),
 
   settings: () => request('/api/settings'),
   saveSettings: (body) => request('/api/settings', { method: 'PUT', body }),

@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BrandMark } from './components/BrandEditor.jsx';
 import { setCurrency } from './lib/format.js';
-import { api, setToken, setRefreshHandler } from './lib/api.js';
+import { api, setToken, setRefreshHandler, setPaywallHandler } from './lib/api.js';
+import { SubscribeGate, TrialPill } from './components/Plan.jsx';
 import { Icon, Spinner, Toast } from './components/ui.jsx';
 import SetupWizard from './pages/SetupWizard.jsx';
 import Today from './pages/Today.jsx';
@@ -61,7 +62,9 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [error, setError] = useState('');
 
-  const notify = useCallback((message, isError = false) => setToast({ message, error: isError }), []);
+  // Once the subscribe screen takes over, the 402 errors from in-flight requests aren't worth a toast.
+  const paywalled = useRef(false);
+  const notify = useCallback((message, isError = false) => { if (isError && paywalled.current) return; setToast({ message, error: isError }); }, []);
   const clearToast = useCallback(() => setToast(null), []);
 
   useEffect(() => {
@@ -79,6 +82,8 @@ export default function App() {
       setToken(r.token);
       setCurrency(r.workspace.currency);
       setSession(r);
+      paywalled.current = r.subscription?.entitled === false;
+      if (paywalled.current) { setPhase('subscribe'); return; }
       setPhase(r.workspace.setupComplete ? 'app' : 'wizard');
     } catch (e) {
       if (e.status === 403) setPhase('connect');
@@ -86,6 +91,17 @@ export default function App() {
     }
   }, []);
   useEffect(() => { boot(); }, [boot]);
+  // Any 402 (plan lapsed while the app was open) switches to the subscribe screen.
+  useEffect(() => {
+    setPaywallHandler(() => {
+      paywalled.current = true;
+      api.subscription()
+        .then((s) => setSession((cur) => (cur ? { ...cur, subscription: s } : cur)))
+        .catch(() => {})
+        .finally(() => setPhase('subscribe'));
+    });
+    return () => setPaywallHandler(null);
+  }, []);
 
   if (phase === 'loading') return <Spinner />;
   if (phase === 'connect' || phase === 'error') {
@@ -103,6 +119,15 @@ export default function App() {
 
   const isAdmin = session?.user?.role === 'admin';
   const tz = session?.workspace?.timezone;
+
+  if (phase === 'subscribe') {
+    return (
+      <>
+        <SubscribeGate status={session?.subscription?.status || 'inactive'} isAdmin={isAdmin} onRetry={boot} notify={notify} />
+        <Toast toast={toast} onDone={clearToast} />
+      </>
+    );
+  }
 
   if (phase === 'wizard') {
     return (
@@ -122,6 +147,7 @@ export default function App() {
           <BrandMark brand={session?.workspace?.brand} fallbackName={session?.workspace?.locationName} size={30} />
           <div><strong>{session?.workspace?.brand?.name || session?.workspace?.locationName || 'Your studio'}</strong><small>StudioPass{isAdmin ? '' : ' · Staff'}</small></div>
         </div>
+        {isAdmin && <TrialPill subscription={session?.subscription} />}
         <nav className="tabs">
           {TABS.filter((t) => !t.admin || isAdmin).map((t) => (
             <button key={t.id} className={`tab ${view === t.id ? 'active' : ''}`} onClick={() => { setView(t.id); if (t.id !== 'members') setOpenMember(null); }}>

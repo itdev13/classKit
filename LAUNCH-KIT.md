@@ -74,32 +74,23 @@ Mindbody, Glofox or Momence on top of their CRM, just to track credits.
 appointment packs, class packs, session credits, class credits, studio booking, waitlist, check-in,
 punch card, personal training packages, gym membership credits, yoga studio software, Mindbody alternative
 
-## 8. Pricing — recommendation
+## 8. Pricing
 
-**A monthly subscription per sub-account, tiered by active members, with a 14-day free trial.
-No usage-based ("dynamic") charges at launch.**
+**One plan: StudioPass, $89 per sub-account per month, with a 3-day free trial on first install. No free
+plan and no usage-based charges.** (Decided 5 Dec 2026.)
 
-| Plan | Price / sub-account / mo | Active members* |
-|---|---|---|
-| Starter | $29 | up to 100 |
-| Studio | $59 | up to 500 |
-| Pro | $99 | unlimited, multi-location reporting |
+Listing setup: Pricing → **Paid** → one **Monthly** plan at **$89**. Plan features (up to 5):
+1. Unlimited members, classes and appointments
+2. Class packs, memberships and drop-ins with automatic credits
+3. Waitlist that books the next person automatically
+4. Front-desk check-in screen and website booking widget
+5. Reports, workflow triggers and actions
 
-\*Members holding credits or an unlimited membership. They're already counted in the Reports tab, so the limit is easy to enforce.
+Why a flat monthly fee:
+- **It's what studios compare against.** Mindbody, Glofox and Momence charge flat monthly fees, so "$89 instead of $199+" is an easy sell.
+- **Agencies resell it.** A fixed price is easy to mark up and bundle into an agency's package.
+- **StudioPass has no per-use cost** (SMS is billed to the sub-account), so there's nothing to meter.
 
-Why subscription over usage-based:
+If you later add something with a real per-use cost (AI win-back texts, a member mobile app), sell it as a
+metered add-on on top of the plan.
 
-- **It's what studios compare against.** Mindbody/Glofox/Momence are flat monthly fees. "$59 instead
-  of $199" is an easy sell; "$0.05 per check-in" makes them do maths and fear a surprise bill.
-- **Agencies resell it.** HighLevel lets agencies mark up marketplace apps. A fixed price is easy to
-  bundle into their package; usage charges hit the wallet unpredictably and cause support tickets.
-- **StudioPass has no per-use cost.** SMS is already billed to the sub-account by HighLevel, and the app
-  doesn't call paid AI or third-party APIs. Usage pricing is meant for passing on real per-use costs,
-  and there are none here.
-- **Tiers still scale with value.** A 400-member studio gets more value and pays more, without metering.
-- **Code already exists.** HelmDesk's `subscriptionService` (plan ids → tiers, INSTALL/PLAN_CHANGE
-  webhooks, enrol gate) can be copied over as-is.
-
-When usage-based would make sense: if you later add something with a real per-use cost (AI
-"win-back" texts, a branded member mobile app, payment processing), sell it as a metered add-on on top
-of the subscription. Don't make it the base price.

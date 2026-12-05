@@ -1,3 +1,4 @@
+import { PlanPanel } from '../components/Plan.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { setCurrency, currencySymbol, COMMON_CURRENCIES } from '../lib/format.js';
 import { api } from '../lib/api.js';
@@ -49,7 +50,8 @@ const SECTIONS = [
   ['branding', 'Branding', 'palette'],
   ['region', 'Region', 'clock'],
   ['texts', 'Member texts', 'message'],
-  ['workflows', 'Workflows', 'zap']
+  ['workflows', 'Workflows', 'zap'],
+  ['plan', 'Plan & billing', 'ticket']
 ];
 
 function Section({ id, icon, title, desc, children, aside }) {
@@ -261,6 +263,10 @@ export default function Settings({ notify, onSaved }) {
                 <p className="small muted">Every member gets the <b>StudioPass Credits</b> field (“ClassKit Credits” on older installs) and the tags <code>classkit-active</code>, <code>classkit-low-credits</code>, <code>classkit-no-credits</code> and <code>classkit-unlimited</code> for smart lists and filters.</p>
               </div>
             </div>
+          </Section>
+
+          <Section id="plan" icon="ticket" title="Plan & billing" desc="Your StudioPass subscription for this sub-account.">
+            <PlanPanel notify={notify} />
           </Section>
         </div>
       </div>

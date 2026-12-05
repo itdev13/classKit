@@ -5,7 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const logger = require('./utils/logger');
 const database = require('./config/database');
-const { requireAuth, loadWorkspace } = require('./middleware/auth');
+const { requireAuth, requireEntitlement, loadWorkspace } = require('./middleware/auth');
 
 /**
  * Express app factory (separate from server.js so tests can mount it without listening).
@@ -56,10 +56,11 @@ function createApp() {
   })();
   app.get('/health', (req, res) => res.json({ status: 'healthy', app: 'StudioPass', version, db: database.isConnected() ? 'connected' : 'down', mock: String(process.env.GHL_MOCK) === 'true' }));
 
-  const gate = [requireAuth, loadWorkspace];
+  const gate = [requireAuth, requireEntitlement, loadWorkspace];
   app.use('/oauth', require('./routes/oauth'));
   app.use('/api/auth', require('./routes/auth'));
   app.use('/api/webhooks', require('./routes/webhooks'));
+  app.use('/api/subscription', require('./routes/subscription'));
   app.use('/api/workflows', require('./routes/workflows'));
   app.use('/api/public', require('./routes/public'));
   app.use('/api/settings', gate, require('./routes/settings'));

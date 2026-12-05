@@ -4,6 +4,7 @@ process.env.GHL_MOCK = 'true';
 process.env.ALLOW_DEV_LOGIN = 'true';
 process.env.JWT_SECRET = 'test-secret';
 process.env.LOG_LEVEL = 'error';
+process.env.SUBSCRIPTION_REQUIRED = 'false'; // billing is covered in billing.test.js
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

@@ -1,4 +1,5 @@
 const express = require('express');
+const subscriptionService = require('../services/subscriptionService');
 const router = express.Router();
 const currencyService = require('../services/currencyService');
 const locationService = require('../services/locationService');
@@ -63,8 +64,11 @@ router.post('/verify', wrap(async (req, res) => {
   const isAdmin = ghlAdmin || devLogin || !!(userId && (ws.installerUserId === userId || ws.adminUserIds.includes(userId)));
   const role = isAdmin ? 'admin' : 'staff';
 
+  const subscription = await subscriptionService.getStatus(locationId).catch(() => null);
+
   res.json({
     success: true,
+    subscription,
     token: signSession({ locationId, companyId, userId, name, role }),
     workspace: { locationId, locationName: ws.brand?.name || ws.locationName, setupComplete: ws.setupComplete, brand: ws.brand, timezone: ws.timezone, currency },
     user: { userId, name, role }

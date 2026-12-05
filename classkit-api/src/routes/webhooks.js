@@ -1,4 +1,5 @@
 const express = require('express');
+const subscriptionService = require('../services/subscriptionService');
 const router = express.Router();
 const Installation = require('../models/Installation');
 const OAuthToken = require('../models/OAuthToken');
@@ -12,7 +13,7 @@ const { webhookSignatureGuard } = require('../utils/webhookSignature');
 
 /**
  * Single webhook URL for everything GHL sends ClassKit: POST /api/webhooks/ghl
- *   App lifecycle: INSTALL / UNINSTALL / UPDATE
+ *   App lifecycle: INSTALL / UNINSTALL / UPDATE / PLAN_CHANGE / APP_PAYMENT_STATUS
  *   Appointments:  AppointmentCreate / AppointmentUpdate / AppointmentDelete
  *   Payments:      OrderCreate / OrderStatusUpdate / InvoicePaid
  * Always answers 200 for event errors so GHL doesn't retry-storm; idempotency makes retries safe anyway.
@@ -50,9 +51,17 @@ router.post('/ghl', async (req, res) => {
       case 'INSTALL': {
         await Installation.findOneAndUpdate(
           locationId ? { appId: data.appId, locationId } : { appId: data.appId, companyId, locationId: null },
-          { appId: data.appId, companyId, locationId, userId: data.userId, companyName: data.companyName, planId: data.planId, versionId: data.versionId || null, status: 'active', installedAt: new Date(), rawWebhookData: data },
+          {
+            appId: data.appId, companyId, locationId, userId: data.userId, companyName: data.companyName, planId: data.planId,
+            versionId: data.versionId || null, trial: data.trial || {},
+            // The agency's own (white-label) domain, so subscribe / billing links open there.
+            isWhitelabelCompany: !!data.isWhitelabelCompany,
+            whitelabelDetails: { domain: data.whitelabelDetails?.domain || null, logoUrl: data.whitelabelDetails?.logoUrl || null },
+            status: 'active', installedAt: new Date(), rawWebhookData: data
+          },
           { upsert: true, new: true }
         );
+        if (locationId) await subscriptionService.activate({ locationId, companyId, appId: data.appId, planId: data.planId, raw: data });
         if (locationId) {
           await Workspace.findOneAndUpdate(
             { locationId },
@@ -73,6 +82,7 @@ router.post('/ghl', async (req, res) => {
           { status: 'uninstalled', uninstalledAt: new Date(), uninstallReason: data.reason || null }
         );
         await OAuthToken.deleteMany(locationId ? { locationId } : { companyId });
+        await subscriptionService.setStatus({ locationId, companyId }, 'canceled', data);
         // Keep members' credits — they paid for them. Just stop processing events until reinstall.
         await Workspace.updateMany(locationId ? { locationId } : { companyId }, { $set: { active: false } });
         break;
@@ -84,6 +94,20 @@ router.post('/ghl', async (req, res) => {
           { $set: { versionId: data.versionId || data.version || null } }
         );
         break;
+      case 'PLAN_CHANGE': {
+        const planId = data.newPlanId || data.planId || null;
+        await subscriptionService.activate({ locationId, companyId, appId: data.appId, planId, status: 'active', raw: data });
+        logger.info('🔁 Plan changed', { locationId, companyId, planId, previous: data.currentPlanId || data.oldPlanId || null });
+        break;
+      }
+      // Recurring payment result from the marketplace's dunning: FAILED locks the app, COMPLETE restores it.
+      case 'APP_PAYMENT_STATUS': {
+        const s = String(data.newStatus || '').toUpperCase();
+        const target = s === 'FAILED' ? 'past_due' : s === 'COMPLETE' ? 'active' : null;
+        if (target && (locationId || companyId)) await subscriptionService.setStatus({ locationId, companyId }, target, data);
+        else logger.warn('APP_PAYMENT_STATUS with unmapped status', { newStatus: s, locationId, companyId });
+        break;
+      }
       default:
         return res.json({ success: true, ignored: type });
     }

@@ -35,7 +35,12 @@ Last full test: 5 Dec 2026, against the live API (`classkitapi.vaultsuite.store`
 2. ~~Redeploy the API~~ Done. `/health` shows `0.1.0+10e55e7`, `mock: false`.
 3. **Server env:** `LOG_WEBHOOK_PAYLOADS=false`, `GHL_MOCK=false`, `ALLOW_DEV_LOGIN=false`, long random `JWT_SECRET`.
 4. **Marketplace listing** (it showed "Mandatory steps 2/5"): fill in Profile, Support, Pricing and Review details, then submit the app for review. Use the copy in `LAUNCH-KIT.md`.
-5. **Pricing:** decide free launch vs. the $29/$59/$99 plans. App billing isn't built yet; until it is, the app is effectively free.
+5. **Billing: built (one plan, $89/month, 3-day trial).** Before turning it on:
+   - In the listing's **Pricing**: choose **Paid**, add one **Monthly** plan at **$89** named StudioPass. Either turn the marketplace's free trial off or set it to 3 days to match.
+   - Subscribe the webhook to **PLAN_CHANGE** and **APP_PAYMENT_STATUS** (Marketplace → app → Webhooks).
+   - Server env: `GHL_APP_ID`, `GHL_APP_VERSION_ID`, `PLAN_PRICE_USD=89`, `TRIAL_DAYS=3`.
+   - **Your test sub-account has no plan record** (it was installed while the app was free), so with `SUBSCRIPTION_REQUIRED=true` it will show the Subscribe screen. Either reinstall it after the paid plan is live, or keep `SUBSCRIPTION_REQUIRED=false` until you're ready to charge.
+   - Then test: install on a fresh sub-account → "Free trial · 3 days left" pill → Settings › Plan & billing shows the trial → uninstall → the app shows "Your StudioPass plan has ended".
 
 ## Scope for v1
 

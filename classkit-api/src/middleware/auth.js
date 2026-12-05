@@ -36,6 +36,22 @@ async function loadWorkspace(req, res, next) {
   } catch (e) { return next(e); }
 }
 
+/**
+ * Block the staff app when the sub-account has no active plan (402 SUBSCRIPTION_REQUIRED; the UI then shows
+ * the subscribe screen). Not applied to auth, webhooks, workflows, public pages or /api/subscription.
+ * A failure of the check itself never locks anyone out.
+ */
+async function requireEntitlement(req, res, next) {
+  try {
+    await require('../services/subscriptionService').ensureEntitled(req.auth.locationId);
+    return next();
+  } catch (err) {
+    if (err.code === 'SUBSCRIPTION_REQUIRED') return res.status(402).json({ success: false, code: err.code, error: err.message });
+    logger.warn('Entitlement check failed; allowing request', { message: err.message });
+    return next();
+  }
+}
+
 function signSession({ locationId, companyId, userId, name, role }) {
   return jwt.sign({ locationId, companyId, userId, name, role: role || 'staff' }, process.env.JWT_SECRET, { expiresIn: process.env.SESSION_TTL || '12h' });
 }
@@ -43,4 +59,4 @@ function signSession({ locationId, companyId, userId, name, role }) {
 /** Wrap async route handlers so thrown errors (with .status) become JSON responses. */
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-module.exports = { requireAuth, requireAdmin, loadWorkspace, signSession, wrap };
+module.exports = { requireAuth, requireAdmin, requireEntitlement, loadWorkspace, signSession, wrap };
