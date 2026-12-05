@@ -1,5 +1,7 @@
 # Launch kit
 
+> **White-label app:** never write HighLevel, GoHighLevel or GHL in anything users see (app, listing, video, emails, texts). Say "CRM" instead.
+
 ## 1. App name
 
 **Listing name:** StudioPass - Appointment & Class Packs+Credits
@@ -27,23 +29,23 @@ Primary **Scheduling / Calendars**. Secondary **Payments** (or **Memberships** i
 
 1. **Appointment & class packs with credits and waitlists.** (recommended)
 2. Sell session packs. We count the credits.
-3. Turn your HighLevel calendar into studio software.
+3. Turn your CRM calendar into studio software.
 
 ## 5. Description
 
 **Short description (listing card, ~160 chars):**
-Sell appointment and class packs, take a credit with every booking, run waitlists and front-desk check-in, all on your HighLevel calendars.
+Sell appointment and class packs, take a credit with every booking, run waitlists and front-desk check-in, all on your CRM calendars.
 
 **Long description:**
 
 > Running a fitness, yoga, Pilates or wellness studio, or selling coaching, therapy or personal-training
-> sessions on HighLevel? StudioPass adds the part that's missing: packs and credits.
+> sessions from your CRM? StudioPass adds the part that's missing: packs and credits.
 >
-> **Group classes and 1-on-1 appointments.** Works on any HighLevel calendar: a class with 20 seats or
+> **Group classes and 1-on-1 appointments.** Works on any calendar in your CRM: a class with 20 seats or
 > a single-seat appointment (personal training, massage, coaching, tutoring).
 >
 > **Sell packs and memberships.** 10-class or 5-session packs, unlimited monthly, drop-ins. Link them to your
-> HighLevel products and every paid checkout, payment link or invoice adds credits automatically.
+> CRM products and every paid checkout, payment link or invoice adds credits automatically.
 >
 > **Credits that count themselves.** Each booking on your class calendars takes a credit. No credits?
 > The booking is cancelled and the member gets a text with your buy link. Cancel early and the credit
@@ -55,7 +57,7 @@ Sell appointment and class packs, take a credit with every booking, run waitlist
 > **Front-desk check-in.** Open the check-in screen on a tablet; members check in with their phone number.
 > No-shows are marked automatically after class.
 >
-> **Built for HighLevel.** Credit balance on every contact (custom field + tags), 8 workflow triggers
+> **Built into your CRM.** Credit balance on every contact (custom field + tags), 8 workflow triggers
 > (credits low, pack expiring, no-show, checked in…) and actions to add or remove credits from any workflow.
 >
 > **Know your numbers.** Revenue from packs, fill rate, no-show rate, unused-credit liability and
@@ -64,13 +66,13 @@ Sell appointment and class packs, take a credit with every booking, run waitlist
 ## 6. Business niche
 
 Boutique fitness, yoga, Pilates, martial arts, dance, swim schools, med spas and wellness clinics that
-sell sessions in packs, and the agencies that run HighLevel for them. Today they pay $129–$400+/mo for
-Mindbody, Glofox or Momence on top of HighLevel, just to track credits.
+sell sessions in packs, and the agencies that run their CRM. Today they pay $129–$400+/mo for
+Mindbody, Glofox or Momence on top of their CRM, just to track credits.
 
 ## 7. Keywords
 
-class packs, class credits, studio booking, waitlist, check-in kiosk, punch card, GoHighLevel class
-booking, gym membership credits, yoga studio software, Mindbody alternative
+appointment packs, class packs, session credits, class credits, studio booking, waitlist, check-in,
+punch card, personal training packages, gym membership credits, yoga studio software, Mindbody alternative
 
 ## 8. Pricing — recommendation
 

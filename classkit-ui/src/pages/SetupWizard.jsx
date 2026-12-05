@@ -7,7 +7,7 @@ import { Field, Icon, Spinner, NumberInput } from '../components/ui.jsx';
 const STEPS = [
   { title: 'Class calendars', icon: 'calendar', heading: 'Which calendars are your classes?', desc: 'Pick the calendars where members book a class. Every booking there takes credits from the member’s pack.' },
   { title: 'Booking rules', icon: 'sliders', heading: 'Your booking rules', desc: 'How cancellations, reminders and no-shows work. Sensible defaults are already filled in.' },
-  { title: 'First package', icon: 'ticket', heading: 'What do you sell?', desc: 'Create your first package. Link it to a HighLevel product so paying for it adds credits automatically.' },
+  { title: 'First package', icon: 'ticket', heading: 'What do you sell?', desc: 'Create your first package. Link it to a CRM product so paying for it adds credits automatically.' },
   { title: 'Go live', icon: 'check', heading: 'You’re ready to go live', desc: 'Here’s what StudioPass will do from now on. You can change everything later in Settings.' }
 ];
 
@@ -132,7 +132,7 @@ export default function SetupWizard({ isAdmin, notify, onDone }) {
                   <Field label="Valid for (days)"><NumberInput min="1" value={pkg.validityDays} onChange={(v) => setPkg({ ...pkg, validityDays: v })} /></Field>
                   <Field label={`Price (${getCurrency()})`}><NumberInput min="0" value={pkg.priceUsd} onChange={(v) => setPkg({ ...pkg, priceUsd: v })} /></Field>
                 </div>
-                <Field label="HighLevel product" hint={products.length ? 'Paying for this product adds the credits.' : 'No products yet. Create one in Payments › Products, or link it later.'}>
+                <Field label="CRM product" hint={products.length ? 'Paying for this product adds the credits.' : 'No products yet. Create one in Payments › Products, or link it later.'}>
                   <select value={pkg.ghlProductIds[0] || ''} onChange={(e) => setPkg({ ...pkg, ghlProductIds: e.target.value ? [e.target.value] : [] })}>
                     <option value="">Not linked yet</option>
                     {products.map((p) => <option key={p.productId} value={p.productId}>{p.name}</option>)}

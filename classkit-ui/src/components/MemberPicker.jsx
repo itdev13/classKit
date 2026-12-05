@@ -70,7 +70,7 @@ export default function MemberPicker({ value, onChange, notify }) {
         {results.map((m) => (
           <li key={m.contactId}><button onClick={() => onChange(m)}><Avatar name={m.name} size={34} /><span className="pick-text"><strong>{m.name}</strong><small>{m.phone || m.email || 'No contact details'}</small></span><Credits member={m} /></button></li>
         ))}
-        {contacts.length > 0 && <li className="pick-group">HighLevel contacts</li>}
+        {contacts.length > 0 && <li className="pick-group">CRM contacts</li>}
         {contacts.map((c) => (
           <li key={c.contactId}><button onClick={() => pickContact(c)}><Avatar name={c.name} size={34} /><span className="pick-text"><strong>{c.name}</strong><small>{c.phone || c.email || 'No contact details'}</small></span><span className="badge muted">Not a member yet</span></button></li>
         ))}

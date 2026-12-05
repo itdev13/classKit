@@ -229,7 +229,7 @@ export default function Settings({ notify, onSaved }) {
             </div>
           </Section>
 
-          <Section id="texts" icon="message" title="Member texts" desc="SMS sent from your HighLevel number. Leave a message empty to skip it."
+          <Section id="texts" icon="message" title="Member texts" desc="SMS sent from your CRM number. Leave a message empty to skip it."
             aside={<span className={`badge ${s.policy.smsEnabled ? 'good' : 'muted'}`}>{s.policy.smsEnabled ? 'SMS on' : 'SMS off'}</span>}>
             <div className="var-chips">
               <span className="small muted">Insert with:</span>

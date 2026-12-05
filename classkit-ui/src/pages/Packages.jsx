@@ -14,7 +14,7 @@ export default function Packages({ isAdmin, notify }) {
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>Packages</h1><p className="muted">What you sell. Link each one to a HighLevel product so paying adds credits automatically.</p></div>
+        <div><h1>Packages</h1><p className="muted">What you sell. Link each one to a CRM product so paying adds credits automatically.</p></div>
         {isAdmin && <button className="btn primary" onClick={() => setEdit({})}><Icon name="plus" /> New package</button>}
       </div>
       {!list ? <Spinner full={false} /> : list.length === 0 ? (
@@ -82,10 +82,10 @@ function PackageModal({ pkg, notify, onClose, onSaved }) {
     try {
       const r = await api.products();
       setProducts(r.products);
-      if (manual) notify(`${r.products.length} product${r.products.length === 1 ? '' : 's'} loaded from HighLevel`);
+      if (manual) notify(`${r.products.length} product${r.products.length === 1 ? '' : 's'} loaded from your CRM`);
     } catch (e) {
       setProducts((cur) => cur || []);
-      setProductsErr(e.message || 'Could not load products from HighLevel');
+      setProductsErr(e.message || 'Could not load products from your CRM');
     } finally { setRefreshing(false); }
   };
 
@@ -129,12 +129,12 @@ function PackageModal({ pkg, notify, onClose, onSaved }) {
       <div className="grid3">
         {f.kind !== 'unlimited' && <Field label="Credits"><NumberInput min="1" value={f.credits} onChange={(v) => set('credits', v)} /></Field>}
         <Field label="Valid for (days)" hint={f.kind === 'unlimited' ? 'Match your billing period, e.g. 31 for monthly.' : undefined}><NumberInput min="1" value={f.validityDays} onChange={(v) => set('validityDays', v)} /></Field>
-        <Field label={`Price (${getCurrency()})`} hint="For reports only — HighLevel charges the card."><NumberInput min="0" step="1" value={f.priceUsd} onChange={(v) => set('priceUsd', v)} /></Field>
+        <Field label={`Price (${getCurrency()})`} hint="For reports only — your CRM charges the card."><NumberInput min="0" step="1" value={f.priceUsd} onChange={(v) => set('priceUsd', v)} /></Field>
       </div>
 
       <div className="row between section-label">
-        <h4>Linked HighLevel products</h4>
-        <button type="button" className="btn sm ghost" onClick={() => loadProducts(true)} disabled={refreshing} title="Reload products from HighLevel">
+        <h4>Linked CRM products</h4>
+        <button type="button" className="btn sm ghost" onClick={() => loadProducts(true)} disabled={refreshing} title="Reload products from your CRM">
           <span className={refreshing ? 'spin' : ''}><Icon name="refresh" size={14} /></span> {refreshing ? 'Refreshing…' : 'Refresh'}
         </button>
       </div>

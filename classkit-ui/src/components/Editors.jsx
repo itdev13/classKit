@@ -35,7 +35,7 @@ export function CalendarsEditor({ calendars, onChange, onRefresh }) {
   const help = (
     <div className="cal-help">
       <strong>Don't see your classes?</strong>
-      <span>In HighLevel go to <b>Calendars → New calendar → Class Booking</b>, create one (for example "Yoga, Mon 7am"), then come back here.</span>
+      <span>In your CRM go to <b>Calendars → New calendar → Class Booking</b>, create one (for example "Yoga, Mon 7am"), then come back here.</span>
       {onRefresh && <button type="button" className="btn sm" onClick={onRefresh}>Refresh list</button>}
     </div>
   );

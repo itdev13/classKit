@@ -83,7 +83,7 @@ function createApp() {
       const body = err.response.data || {};
       const msg = [].concat(body.message || body.error || body.msg || `status ${err.response.status}`).join('; ');
       logger.warn('HighLevel API error', { path: req.path, status: err.response.status, url: err.config?.url, body: JSON.stringify(body).slice(0, 1000) });
-      return res.status(err.response.status >= 500 ? 502 : 422).json({ success: false, error: `HighLevel: ${msg}`, code: 'GHL_ERROR' });
+      return res.status(err.response.status >= 500 ? 502 : 422).json({ success: false, error: `CRM: ${msg}`, code: 'CRM_ERROR' });
     }
     const status = err.status || (err.name === 'CastError' ? 400 : 500);
     if (status >= 500) logger.error('Unhandled error', { message: err.message, stack: err.stack });

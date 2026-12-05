@@ -49,7 +49,7 @@ router.get('/contacts', wrap(async (req, res) => {
   try {
     contacts = await ghlService.searchContacts(req.ws.locationId, q, 8);
   } catch (e) {
-    return res.json({ success: true, contacts: [], warning: 'Could not search HighLevel contacts' });
+    return res.json({ success: true, contacts: [], warning: 'Could not search CRM contacts' });
   }
   const known = new Set((await Member.find({ locationId: req.ws.locationId, contactId: { $in: contacts.map((c) => c.contactId) } }, 'contactId').lean()).map((m) => m.contactId));
   res.json({ success: true, contacts: contacts.filter((c) => !known.has(c.contactId)) });
