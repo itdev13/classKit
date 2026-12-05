@@ -32,7 +32,7 @@ async function bySlug(slug) {
 }
 async function byKiosk(token) {
   const ws = await Workspace.findOne({ kioskToken: String(token), active: true });
-  if (!ws) throw Object.assign(new Error('Kiosk link is invalid. Ask the studio for a new one.'), { status: 404 });
+  if (!ws) throw Object.assign(new Error('This check-in screen link is no longer valid. Ask the studio for the new one.'), { status: 404 });
   return ws;
 }
 

@@ -31,7 +31,7 @@ Primary **Scheduling / Calendars**. Secondary **Payments** (or **Memberships** i
 ## 5. Description
 
 **Short description (listing card, ~160 chars):**
-Sell class packs and memberships, take a credit with every booking, run waitlists and kiosk check-in, all on your HighLevel calendars.
+Sell class packs and memberships, take a credit with every booking, run waitlists and front-desk check-in, all on your HighLevel calendars.
 
 **Long description:**
 
@@ -48,7 +48,7 @@ Sell class packs and memberships, take a credit with every booking, run waitlist
 > **Full classes fill themselves.** Members join the waitlist from your public schedule. When a seat
 > opens, the next person with credits is booked and texted automatically.
 >
-> **Front-desk check-in.** Put the kiosk on a tablet; members check in with their phone number.
+> **Front-desk check-in.** Open the check-in screen on a tablet; members check in with their phone number.
 > No-shows are marked automatically after class.
 >
 > **Built for HighLevel.** Credit balance on every contact (custom field + tags), 8 workflow triggers

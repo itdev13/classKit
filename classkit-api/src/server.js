@@ -21,13 +21,13 @@ async function start() {
     process.exit(1);
   }
   // Kiosk, schedule and widget links are built from UI_BASE_URL: catch typos (a dead domain) at boot.
-  if (!process.env.UI_BASE_URL) logger.warn('UI_BASE_URL not set — kiosk/schedule/widget links will be broken');
+  if (!process.env.UI_BASE_URL) logger.warn('UI_BASE_URL not set — check-in screen/schedule/widget links will be broken');
   else {
     try {
       const host = new URL(process.env.UI_BASE_URL).hostname;
       require('dns').promises.lookup(host)
         .then(() => logger.info(`UI_BASE_URL ok (${host})`))
-        .catch(() => logger.error(`UI_BASE_URL host "${host}" does not resolve — check for a typo; kiosk/schedule links will not open`));
+        .catch(() => logger.error(`UI_BASE_URL host "${host}" does not resolve — check for a typo; check-in screen/schedule links will not open`));
     } catch { logger.error(`UI_BASE_URL is not a valid URL: ${process.env.UI_BASE_URL}`); }
   }
   if (!process.env.GHL_WEBHOOK_ED25519_PUBLIC_KEY) logger.warn('GHL_WEBHOOK_ED25519_PUBLIC_KEY not set — webhook signatures are not verified');

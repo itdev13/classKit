@@ -164,7 +164,7 @@ export default function Settings({ notify, onSaved }) {
     try {
       const r = await api.rotateKiosk();
       setS({ ...s, ...r });
-      notify('New kiosk link created. The old one no longer works.');
+      notify('New check-in screen link created. The old one no longer works.');
     } catch (e) { notify(e.message, true); } finally { setConfirmReset(false); }
   };
   const go = (id) => document.getElementById(`set-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -189,7 +189,7 @@ export default function Settings({ notify, onSaved }) {
         <div className="settings-body">
           <Section id="share" icon="link" title="Links" desc="Share with members, or open at the front desk.">
             <div className="link-tiles">
-              <LinkTile icon="tablet" title="Front-desk kiosk" desc="Open on a tablet at reception. Members check in with their mobile number."
+              <LinkTile icon="tablet" title="Check-in screen" desc="Open on a tablet at reception. Members check in with their mobile number."
                 url={s.kioskUrl} notify={notify}
                 extra={<button className="btn sm ghost" onClick={() => setConfirmReset(true)}><Icon name="refresh" size={14} /> Reset</button>} />
               <LinkTile icon="calendar" title="Class schedule" desc="Open seats and the waitlist. For your link-in-bio, WhatsApp or emails."
@@ -212,7 +212,7 @@ export default function Settings({ notify, onSaved }) {
             <PolicyEditor policy={s.policy} onChange={(p) => setS({ ...s, policy: p })} />
           </Section>
 
-          <Section id="branding" icon="palette" title="Branding" desc="Your logo, name and colour in ClassKit, the kiosk, schedule and widget.">
+          <Section id="branding" icon="palette" title="Branding" desc="Your logo, name and colour in ClassKit, the check-in screen, schedule and widget.">
             <BrandEditor brand={s.brand} locationName={s.locationName} notify={notify} onChange={(brand) => setS({ ...s, brand })} />
           </Section>
 
@@ -266,9 +266,9 @@ export default function Settings({ notify, onSaved }) {
       </div>
 
       {confirmReset && (
-        <Modal title="Reset the kiosk link?" onClose={() => setConfirmReset(false)}
+        <Modal title="Reset the check-in screen link?" onClose={() => setConfirmReset(false)}
           footer={<><button className="btn ghost" onClick={() => setConfirmReset(false)}>Cancel</button><button className="btn danger" onClick={rotate}>Reset link</button></>}>
-          <p className="muted">The current kiosk link stops working right away. Open the new link on your front-desk tablet afterwards.</p>
+          <p className="muted">The current check-in screen link stops working right away. Open the new link on your front-desk tablet afterwards.</p>
         </Modal>
       )}
     </div>

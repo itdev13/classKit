@@ -91,7 +91,7 @@ export function PolicyEditor({ policy, onChange }) {
         <Field label="Expiry reminder (days before)" hint="0 turns the reminder off."><NumberInput min="0" value={policy.expiryReminderDays} onChange={num('expiryReminderDays')} /></Field>
         <Field label="Auto no-show (minutes after class)" hint="Not checked in by then → marked no-show. 0 turns it off."><NumberInput min="0" value={policy.autoNoShowMinutes} onChange={num('autoNoShowMinutes')} /></Field>
         <Field label="Manual credits valid for (days)"><NumberInput min="1" value={policy.defaultValidityDays} onChange={num('defaultValidityDays')} /></Field>
-        <Field label="Kiosk check-in opens (minutes before class)"><NumberInput min="0" value={policy.checkInOpensMins} onChange={num('checkInOpensMins')} /></Field>
+        <Field label="Check-in screen opens (minutes before class)"><NumberInput min="0" value={policy.checkInOpensMins} onChange={num('checkInOpensMins')} /></Field>
       </div>
       <Toggle checked={policy.blockWithoutCredits} onChange={(v) => set('blockWithoutCredits', v)} label="Cancel bookings from members with no credits and text them a buy link" />
       <Toggle checked={policy.waitlistEnabled} onChange={(v) => set('waitlistEnabled', v)} label="Waitlist: fill freed seats automatically, first come first served" />

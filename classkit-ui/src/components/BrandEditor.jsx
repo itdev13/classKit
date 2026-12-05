@@ -49,7 +49,7 @@ export default function BrandEditor({ brand, locationName, onChange, notify }) {
   return (
     <div className="brand-editor">
       <div className="brand-fields">
-        <Field label="Logo" hint="Square works best. Shown in ClassKit, on the kiosk, the class schedule and the website widget.">
+        <Field label="Logo" hint="Square works best. Shown in ClassKit, on the check-in screen, the class schedule and the website widget.">
           <div className="logo-row">
             <div className="logo-tile"><BrandMark brand={brand} fallbackName={locationName} size={56} /></div>
             <div className="logo-actions">
@@ -64,7 +64,7 @@ export default function BrandEditor({ brand, locationName, onChange, notify }) {
         <Field label="Studio name" hint="Shown to staff and members instead of the sub-account name.">
           <input value={brand.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} placeholder={locationName || 'Your studio'} />
         </Field>
-        <Field label="Brand colour" hint="Used for buttons and highlights in ClassKit, the kiosk, schedule and widget.">
+        <Field label="Brand colour" hint="Used for buttons and highlights in ClassKit, the check-in screen, schedule and widget.">
           <div className="swatches">
             {SWATCHES.map((c) => (
               <button key={c} type="button" className={`swatch${brand.color?.toLowerCase() === c.toLowerCase() ? ' on' : ''}`} style={{ background: c }} onClick={() => set({ color: c })} aria-label={`Use ${c}`} />

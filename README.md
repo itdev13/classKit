@@ -4,7 +4,7 @@ Class packs, credits, waitlist and check-in for fitness and wellness studios on 
 
 Studios sell a package (10-class pack, unlimited monthly, drop-in). ClassKit takes a credit each time a
 member books a class calendar, enforces the studio's cancellation rule, fills freed seats from the
-waitlist, checks members in at a front-desk kiosk, and nudges them to renew. Everything runs on the
+waitlist, checks members in on a front-desk check-in screen, and nudges them to renew. Everything runs on the
 studio's existing HighLevel calendars, checkout, contacts, SMS and workflows.
 
 ```
