@@ -82,7 +82,7 @@ export default function Schedule({ slug }) {
       )}
 
       {join && <JoinWaitlist slug={slug} session={join} tz={tz} onClose={() => setJoin(null)} />}
-      {!embed && <footer className="public-foot">Powered by ClassKit</footer>}
+      {!embed && <footer className="public-foot">Powered by StudioPass</footer>}
     </div>
   );
 }

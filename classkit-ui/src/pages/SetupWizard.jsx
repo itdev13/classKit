@@ -8,7 +8,7 @@ const STEPS = [
   { title: 'Class calendars', icon: 'calendar', heading: 'Which calendars are your classes?', desc: 'Pick the calendars where members book a class. Every booking there takes credits from the member’s pack.' },
   { title: 'Booking rules', icon: 'sliders', heading: 'Your booking rules', desc: 'How cancellations, reminders and no-shows work. Sensible defaults are already filled in.' },
   { title: 'First package', icon: 'ticket', heading: 'What do you sell?', desc: 'Create your first package. Link it to a HighLevel product so paying for it adds credits automatically.' },
-  { title: 'Go live', icon: 'check', heading: 'You’re ready to go live', desc: 'Here’s what ClassKit will do from now on. You can change everything later in Settings.' }
+  { title: 'Go live', icon: 'check', heading: 'You’re ready to go live', desc: 'Here’s what StudioPass will do from now on. You can change everything later in Settings.' }
 ];
 
 const KINDS = [
@@ -41,8 +41,8 @@ export default function SetupWizard({ isAdmin, notify, onDone }) {
       <div className="center-screen">
         <div className="card narrow">
           <span className="set-icon"><Icon name="gear" /></span>
-          <h2>ClassKit isn’t set up yet</h2>
-          <p className="muted">Ask a sub-account admin to open ClassKit and finish the 3-minute setup.</p>
+          <h2>StudioPass isn’t set up yet</h2>
+          <p className="muted">Ask a sub-account admin to open StudioPass and finish the 3-minute setup.</p>
         </div>
       </div>
     );
@@ -77,7 +77,7 @@ export default function SetupWizard({ isAdmin, notify, onDone }) {
     <div className="wizard">
       <div className="wizard-head">
         <img src="/icon.svg" alt="" width="44" height="44" />
-        <div><h1>Set up ClassKit</h1><p className="muted">About 3 minutes. You can change everything later in Settings.</p></div>
+        <div><h1>Set up StudioPass</h1><p className="muted">About 3 minutes. You can change everything later in Settings.</p></div>
       </div>
 
       <ol className="wiz-steps" aria-label="Setup progress">
@@ -169,7 +169,7 @@ export default function SetupWizard({ isAdmin, notify, onDone }) {
                 <li>Cancellations follow your {settings.policy.cancelWindowHours}-hour rule, and freed seats go to the waitlist</li>
                 <li>Each member’s balance shows on their contact as a custom field and tags you can use in workflows</li>
               </ul>
-              <p className="muted small">Going live adds two contact fields: “ClassKit Credits” and “ClassKit Credits Expire”.</p>
+              <p className="muted small">Going live adds two contact fields: “StudioPass Credits” and “StudioPass Credits Expire”.</p>
             </>
           )}
         </div>

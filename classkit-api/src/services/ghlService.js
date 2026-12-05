@@ -106,7 +106,7 @@ class GHLService {
           if (latest && latest.accessToken !== companyToken.accessToken) {
             companyToken = latest;
           } else {
-            throw new Error('Company token expired. Please reconnect ClassKit.');
+            throw new Error('Company token expired. Please reconnect StudioPass.');
           }
         } else {
           throw refreshErr;
@@ -153,14 +153,14 @@ class GHLService {
     if (!tokenDoc) {
       const companyLoc = await CompanyLocation.findCompanyByLocation(locationId);
       if (!companyLoc) {
-        const err = new Error('Location not connected. Please reconnect ClassKit.');
+        const err = new Error('Location not connected. Please reconnect StudioPass.');
         err.status = 404;
         err.isClientError = true;
         throw err;
       }
       const companyToken = await OAuthToken.findOne({ companyId: companyLoc.companyId, tokenType: 'company', isActive: true });
       if (!companyToken) {
-        const err = new Error('Company token expired. Please reconnect ClassKit.');
+        const err = new Error('Company token expired. Please reconnect StudioPass.');
         err.status = 401;
         err.isClientError = true;
         throw err;
@@ -220,7 +220,7 @@ class GHLService {
       // 401 → refresh once and retry (re-fetch latest token to dodge concurrent-refresh races).
       if (error.response?.status === 401 && retryCount === 0) {
         const tokenDoc = await OAuthToken.findActiveToken(locationId);
-        if (!tokenDoc?.refreshToken) throw new Error('Authentication failed. Please reconnect ClassKit.');
+        if (!tokenDoc?.refreshToken) throw new Error('Authentication failed. Please reconnect StudioPass.');
 
         const expiresIn = tokenDoc.expiresAt - Date.now();
         if (expiresIn > 23 * 60 * 60 * 1000) {
@@ -302,14 +302,18 @@ class GHLService {
 
   /** Make sure the location has the two custom fields we mirror the balance into. Returns their ids. */
   async ensureCustomFields(locationId) {
-    const wanted = { credits: { name: 'ClassKit Credits', dataType: 'NUMERICAL' }, expiry: { name: 'ClassKit Credits Expire', dataType: 'DATE' } };
+    // New installs get "StudioPass …" fields; sub-accounts set up before the rename keep their "ClassKit …" fields.
+    const wanted = {
+      credits: { name: 'StudioPass Credits', legacy: 'ClassKit Credits', dataType: 'NUMERICAL' },
+      expiry: { name: 'StudioPass Credits Expire', legacy: 'ClassKit Credits Expire', dataType: 'DATE' }
+    };
     const out = { credits: null, expiry: null };
     const list = await this.apiRequest('GET', `/locations/${locationId}/customFields`, locationId, null, { model: 'contact' });
     const existing = list.customFields || [];
     for (const [key, def] of Object.entries(wanted)) {
-      const found = existing.find((f) => f.name === def.name);
+      const found = existing.find((f) => f.name === def.name || f.name === def.legacy);
       if (found) { out[key] = found.id; continue; }
-      const created = await this.apiRequest('POST', `/locations/${locationId}/customFields`, locationId, { ...def, model: 'contact' });
+      const created = await this.apiRequest('POST', `/locations/${locationId}/customFields`, locationId, { name: def.name, dataType: def.dataType, model: 'contact' });
       out[key] = created.customField?.id || created.id || null;
     }
     return out;
@@ -405,7 +409,7 @@ class GHLService {
 
   async upsertContact(locationId, { name, firstName, lastName, email, phone, tags }) {
     const [fn, ...rest] = String(name || '').trim().split(/\s+/);
-    const body = { locationId, firstName: firstName || fn || undefined, lastName: lastName || rest.join(' ') || undefined, email: email || undefined, phone: phone || undefined, tags, source: 'ClassKit' };
+    const body = { locationId, firstName: firstName || fn || undefined, lastName: lastName || rest.join(' ') || undefined, email: email || undefined, phone: phone || undefined, tags, source: 'StudioPass' };
     const res = await this.apiRequest('POST', '/contacts/upsert', locationId, body);
     return res.contact || res;
   }

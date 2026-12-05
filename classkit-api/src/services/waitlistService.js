@@ -15,7 +15,7 @@ function err(message, status = 400, code) { return Object.assign(new Error(messa
 async function join(ws, { calendarId, startTime, endTime, contactId, name = '', phone = '' }) {
   if (!ws.policy.waitlistEnabled) throw err('Waitlist is turned off for this studio', 400, 'WAITLIST_OFF');
   const cal = ws.calendarConfig(calendarId);
-  if (!cal || !cal.usesCredits) throw err('This class does not use ClassKit', 400, 'UNKNOWN_CLASS');
+  if (!cal || !cal.usesCredits) throw err('This class does not use StudioPass', 400, 'UNKNOWN_CLASS');
   const start = new Date(startTime);
   if (!(start > new Date())) throw err('This class has already started', 400, 'PAST_CLASS');
 

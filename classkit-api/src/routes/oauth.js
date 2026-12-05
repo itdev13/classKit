@@ -77,11 +77,11 @@ router.get('/callback', async (req, res) => {
       await OAuthToken.deleteMany({ companyId: t.companyId, tokenType: 'location' });
       logger.info('✅ ClassKit connected (company)', { companyId: t.companyId, locations: locations.length });
     }
-    res.send(page('ClassKit connected', 'Open your sub-account and find <b>ClassKit</b> in the left menu to finish setup.'));
+    res.send(page('StudioPass connected', 'Open your sub-account and find <b>StudioPass</b> in the left menu to finish setup.'));
   } catch (error) {
-    if (error.response?.data?.error === 'invalid_grant') return res.send(page('ClassKit already connected', 'You can close this window.'));
+    if (error.response?.data?.error === 'invalid_grant') return res.send(page('StudioPass already connected', 'You can close this window.'));
     logger.error('OAuth callback error', { message: error.message, data: error.response?.data });
-    res.status(500).send(page('Connection failed', `We couldn't connect ClassKit: ${String(error.message).replace(/[<>]/g, '')}`, true));
+    res.status(500).send(page('Connection failed', `We couldn't connect StudioPass: ${String(error.message).replace(/[<>]/g, '')}`, true));
   }
 });
 

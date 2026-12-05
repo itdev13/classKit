@@ -28,7 +28,7 @@ async function actionContext(body = {}) {
   const contactId = extras.contactId || data.contactId;
   if (!locationId || !contactId) throw new Error('This action needs a contact (run it from a contact-based trigger).');
   const ws = await Workspace.findOne({ locationId, active: true });
-  if (!ws) throw new Error('ClassKit is not active on this sub-account.');
+  if (!ws) throw new Error('StudioPass is not active on this sub-account.');
   // One execution of a workflow step = one key, so GHL retries don't double-grant.
   const execId = extras.executionId || extras.workflowExecutionId || body.executionId || body.meta?.executionId || null;
   return { ws, data, contactId, idem: execId ? `wf:${extras.workflowId}:${execId}` : undefined };
@@ -50,7 +50,7 @@ router.post('/actions/:action', async (req, res) => {
     } else if (action === 'grant-package') {
       const name = str(data.packageName || data.package);
       const pkg = await Package.findOne({ locationId: ws.locationId, active: true, name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') });
-      if (!pkg) throw new Error(`No active ClassKit package named "${name}"`);
+      if (!pkg) throw new Error(`No active StudioPass package named "${name}"`);
       const g = await creditService.grant({ locationId: ws.locationId, contactId, pkg, source: { type: 'workflow', refId: null }, actor: 'workflow', idempotencyKey: idem });
       result = { granted: pkg.name, duplicate: g.duplicate };
     } else {

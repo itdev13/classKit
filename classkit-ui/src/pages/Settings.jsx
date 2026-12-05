@@ -38,7 +38,7 @@ const TRIGGERS = [
 const ACTIONS = [
   ['Add class credits', 'Referral rewards, comps, promos'],
   ['Remove class credits', 'No-show fees, corrections'],
-  ['Give a ClassKit package', 'Trials, offline payments']
+  ['Give a StudioPass package', 'Trials, offline payments']
 ];
 
 const SECTIONS = [
@@ -212,7 +212,7 @@ export default function Settings({ notify, onSaved }) {
             <PolicyEditor policy={s.policy} onChange={(p) => setS({ ...s, policy: p })} />
           </Section>
 
-          <Section id="branding" icon="palette" title="Branding" desc="Your logo, name and colour in ClassKit, the check-in screen, schedule and widget.">
+          <Section id="branding" icon="palette" title="Branding" desc="Your logo, name and colour in StudioPass, the check-in screen, schedule and widget.">
             <BrandEditor brand={s.brand} locationName={s.locationName} notify={notify} onChange={(brand) => setS({ ...s, brand })} />
           </Section>
 
@@ -248,7 +248,7 @@ export default function Settings({ notify, onSaved }) {
             ))}
           </Section>
 
-          <Section id="workflows" icon="zap" title="Workflows" desc="In Automation › Workflows, search “ClassKit” to use these.">
+          <Section id="workflows" icon="zap" title="Workflows" desc="In Automation › Workflows, search “StudioPass” to use these.">
             <div className="wf-grid">
               <div>
                 <h4>Triggers</h4>
@@ -258,7 +258,7 @@ export default function Settings({ notify, onSaved }) {
                 <h4>Actions</h4>
                 <ul className="wf-list">{ACTIONS.map(([a, g]) => <li key={a}><strong>{a}</strong><span>{g}</span></li>)}</ul>
                 <h4 className="mt">Contact field & tags</h4>
-                <p className="small muted">Every member gets the <b>ClassKit Credits</b> field and the tags <code>classkit-active</code>, <code>classkit-low-credits</code>, <code>classkit-no-credits</code> and <code>classkit-unlimited</code> for smart lists and filters.</p>
+                <p className="small muted">Every member gets the <b>StudioPass Credits</b> field (“ClassKit Credits” on older installs) and the tags <code>classkit-active</code>, <code>classkit-low-credits</code>, <code>classkit-no-credits</code> and <code>classkit-unlimited</code> for smart lists and filters.</p>
               </div>
             </div>
           </Section>

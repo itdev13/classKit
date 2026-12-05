@@ -14,14 +14,14 @@ const sched = path.match(/^\/s\/([^/]+)/);
 class ErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
-  componentDidCatch(error, info) { console.error('ClassKit crashed', error, info?.componentStack); }
+  componentDidCatch(error, info) { console.error('StudioPass crashed', error, info?.componentStack); }
   render() {
     if (!this.state.error) return this.props.children;
     return (
       <div className="center-screen">
         <div className="card narrow">
           <h2>Something went wrong</h2>
-          <p className="muted">ClassKit hit an unexpected error. Reloading usually fixes it.</p>
+          <p className="muted">StudioPass hit an unexpected error. Reloading usually fixes it.</p>
           <code className="small">{String(this.state.error?.message || this.state.error).slice(0, 200)}</code>
           <button className="btn primary" onClick={() => window.location.reload()}>Reload</button>
         </div>

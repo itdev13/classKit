@@ -1,5 +1,5 @@
 /*!
- * ClassKit floating schedule widget.
+ * StudioPass floating schedule widget.
  * Paste on any website:
  *   <script src="https://YOUR-APP/widget.js" data-schedule="https://YOUR-APP/s/SLUG" async></script>
  * Optional attributes: data-label="Book a class"  data-color="#5B4BDB"  data-position="right|left"
@@ -19,7 +19,7 @@
     var slug = script.getAttribute('data-slug');
     if (slug) src = new URL(script.src).origin + '/s/' + slug;
   }
-  if (!src) { console.warn('[ClassKit] widget: add data-schedule="…/s/your-slug" to the script tag'); return; }
+  if (!src) { console.warn('[StudioPass] widget: add data-schedule="…/s/your-slug" to the script tag'); return; }
 
   var color = /^#[0-9a-f]{3,8}$/i.test(script.getAttribute('data-color') || '') ? script.getAttribute('data-color') : '#5B4BDB';
   var label = (script.getAttribute('data-label') || 'Book a class').slice(0, 40);

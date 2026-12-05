@@ -1,8 +1,10 @@
-# ClassKit
+# StudioPass (code name: classkit)
+
+Marketplace listing: **StudioPass - Appointment & Class Packs+Credits**.
 
 Class packs, credits, waitlist and check-in for fitness and wellness studios on HighLevel.
 
-Studios sell a package (10-class pack, unlimited monthly, drop-in). ClassKit takes a credit each time a
+Studios sell a package (10-class pack, unlimited monthly, drop-in). StudioPass takes a credit each time a
 member books a class calendar, enforces the studio's cancellation rule, fills freed seats from the
 waitlist, checks members in on a front-desk check-in screen, and nudges them to renew. Everything runs on the
 studio's existing HighLevel calendars, checkout, contacts, SMS and workflows.
@@ -17,7 +19,7 @@ Ed25519 webhook verification, custom workflow triggers.
 
 ## How it works
 
-| Event | What ClassKit does |
+| Event | What StudioPass does |
 |---|---|
 | `OrderCreate` / `OrderStatusUpdate` (paid) / `InvoicePaid` | Line items linked to a package → grant a credit lot (once per order line), text the member, fire **Package purchased** |
 | `AppointmentCreate` on a credit calendar | Spend credits (soonest-expiring lot first; unlimited covers it free). No credits → cancel the appointment in GHL, text the buy link, fire **Booking blocked** (or allow + flag "owes credit") |
@@ -30,7 +32,7 @@ Every credit movement is a row in `LedgerEntry` with a unique `idempotencyKey`. 
 through conditional atomic `$inc`, so duplicate or concurrent webhooks can never double-spend or
 double-grant (see `test/flow.test.js`).
 
-Each contact gets the custom fields **ClassKit Credits** and **ClassKit Credits Expire**, plus the tags
+Each contact gets the custom fields **StudioPass Credits** and **StudioPass Credits Expire** (installs set up before the rename keep **StudioPass Credits** / **StudioPass Credits Expire**; both are recognised), plus the tags
 `classkit-active`, `classkit-low-credits`, `classkit-no-credits` and `classkit-unlimited`.
 
 ## Run locally (no HighLevel needed)
@@ -81,8 +83,8 @@ Alternatively, build the UI and the API serves `classkit-ui/dist` from the same 
 
 ## Known limits / next steps
 
-- **Blocking happens after the booking.** GHL's booking widget can't ask ClassKit first, so a no-credit
-  booking is created and then cancelled within seconds (with a buy-link SMS). A ClassKit booking widget
+- **Blocking happens after the booking.** GHL's booking widget can't ask StudioPass first, so a no-credit
+  booking is created and then cancelled within seconds (with a buy-link SMS). A StudioPass booking widget
   that checks credits up front would remove that flash.
 - **Order vs. invoice for the same purchase.** Grants are idempotent per order id and per invoice id. If a
   studio's checkout produces *both* an `OrderCreate` and an `InvoicePaid` for one purchase, link the
@@ -90,7 +92,7 @@ Alternatively, build the UI and the API serves `classkit-ui/dist` from the same 
 - **Unlimited renewals.** Each paid renewal order grants a new period. Set `validityDays` to the billing
   period (+ a day or two of grace).
 - **Calendar seat counts.** Read from the GHL calendar when available, but editable per calendar in
-  Settings. ClassKit's count is the one it enforces for the waitlist.
+  Settings. StudioPass's count is the one it enforces for the waitlist.
 - The webhook payload field names follow HighLevel's docs and are parsed defensively
   (`orderService.parse`, `bookingService.normalizeAppointment`). Verify them against live payloads
   during the first sandbox install.

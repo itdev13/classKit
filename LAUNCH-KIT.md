@@ -2,15 +2,16 @@
 
 ## 1. App name
 
-"ClassKit" is only a working name: Apple already ships an education framework called ClassKit. Pick one of:
+**Listing name:** StudioPass - Appointment & Class Packs+Credits
+**Menu / in-app name:** StudioPass
 
-| Name | Why |
-|---|---|
-| **StudioPass** (recommended) | Names the buyer (studios) and the thing (passes/packs). Easy to say, clean as a one-glyph icon. |
-| ClassPack | The literal search term studios type ("class pack"). Wins marketplace search, less brandable. |
-| SeatPass | Short; hints at seats + waitlist. |
+The listing name carries the words studios and coaches search for ("appointment", "class", "packs",
+"credits"), the same way competitors such as *Appointment Packages & Credits* are named. The short
+brand, StudioPass, is what shows in the sub-account's left menu and inside the app.
 
-Avoid anything with "ClassPass" or "Punchpass" in it (existing products in this exact space).
+Internal code, tags (`classkit-*`) and repo names stay "classkit": renaming tags would break
+smart lists and workflows on existing installs. Older installs keep their "ClassKit Credits" contact
+fields; new installs get "StudioPass Credits".
 
 ## 2. Logo
 
@@ -24,21 +25,24 @@ Primary **Scheduling / Calendars**. Secondary **Payments** (or **Memberships** i
 
 ## 4. Tagline (≤ 60 chars)
 
-1. **Class packs, credits and waitlists for studios.** (recommended)
-2. Sell class packs. We count the credits.
+1. **Appointment & class packs with credits and waitlists.** (recommended)
+2. Sell session packs. We count the credits.
 3. Turn your HighLevel calendar into studio software.
 
 ## 5. Description
 
 **Short description (listing card, ~160 chars):**
-Sell class packs and memberships, take a credit with every booking, run waitlists and front-desk check-in, all on your HighLevel calendars.
+Sell appointment and class packs, take a credit with every booking, run waitlists and front-desk check-in, all on your HighLevel calendars.
 
 **Long description:**
 
-> Running a fitness, yoga, Pilates or wellness studio on HighLevel? StudioPass adds the part that's
-> missing: class packs and credits.
+> Running a fitness, yoga, Pilates or wellness studio, or selling coaching, therapy or personal-training
+> sessions on HighLevel? StudioPass adds the part that's missing: packs and credits.
 >
-> **Sell packs and memberships.** 10-class packs, unlimited monthly, drop-ins. Link them to your
+> **Group classes and 1-on-1 appointments.** Works on any HighLevel calendar: a class with 20 seats or
+> a single-seat appointment (personal training, massage, coaching, tutoring).
+>
+> **Sell packs and memberships.** 10-class or 5-session packs, unlimited monthly, drop-ins. Link them to your
 > HighLevel products and every paid checkout, payment link or invoice adds credits automatically.
 >
 > **Credits that count themselves.** Each booking on your class calendars takes a credit. No credits?
@@ -87,7 +91,7 @@ Why subscription over usage-based:
   of $199" is an easy sell; "$0.05 per check-in" makes them do maths and fear a surprise bill.
 - **Agencies resell it.** HighLevel lets agencies mark up marketplace apps. A fixed price is easy to
   bundle into their package; usage charges hit the wallet unpredictably and cause support tickets.
-- **ClassKit has no per-use cost.** SMS is already billed to the sub-account by HighLevel, and the app
+- **StudioPass has no per-use cost.** SMS is already billed to the sub-account by HighLevel, and the app
   doesn't call paid AI or third-party APIs. Usage pricing is meant for passing on real per-use costs,
   and there are none here.
 - **Tiers still scale with value.** A 400-member studio gets more value and pays more, without metering.

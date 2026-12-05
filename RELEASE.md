@@ -13,7 +13,7 @@ Last full test: 5 Dec 2026, against the live API (`classkitapi.vaultsuite.store`
 | Booking in HighLevel calendar takes a credit (webhook) | Booked in HighLevel's calendar | Pass |
 | No credits → booking cancelled | Booked a 0-credit contact | Pass |
 | Early cancel refunds the credit | Cancelled more than 2 h before class | Pass |
-| Book a member from ClassKit | Classes › Book a member | Pass (after the 422 fix) |
+| Book a member from StudioPass | Classes › Book a member | Pass (after the 422 fix) |
 | Waitlist auto-books the next person and charges them | Cancelled with a full class | Pass |
 | Kiosk check-in | Live kiosk, 555 010 0001 | Pass; appointment marked completed in HighLevel |
 | Contact sync | Contact shows ClassKit Credits = 8, expiry, `classkit-active` tag | Pass |
@@ -39,17 +39,17 @@ Last full test: 5 Dec 2026, against the live API (`classkitapi.vaultsuite.store`
 
 ## Scope for v1
 
-v1 is the ClassKit custom page in the sub-account (Classes, Members, Packages, Reports, Settings), plus its kiosk and schedule links. Workflow triggers and actions are **optional** for v1. If you keep them, reinstall the app so they show up in Automation › Workflows, and test one (*Member checked in* → *Add class credits*).
+v1 is the StudioPass custom page in the sub-account (Classes, Members, Packages, Reports, Settings), plus its kiosk and schedule links. Workflow triggers and actions are **optional** for v1. If you keep them, reinstall the app so they show up in Automation › Workflows, and test one (*Member checked in* → *Add class credits*).
 
 ## Should do
 
 - In each test studio, turn **SMS** back on (it was turned off during testing).
-- Check the competitors visible in HighLevel's workflow search: **Appointment Packages & Credits**, **StudioTap**, **Punchkeep**. Make sure the listing's description says why ClassKit is different: group classes, waitlist auto-booking, kiosk, studio branding, website widget.
-- Decide the final name. The custom page is labelled "StudioPass" while the app is "ClassKit".
+- Check the competitors visible in HighLevel's workflow search: **Appointment Packages & Credits**, **StudioTap**, **Punchkeep**. Make sure the listing's description says why StudioPass is different: group classes, waitlist auto-booking, kiosk, studio branding, website widget.
+- Name: listing **StudioPass - Appointment & Class Packs+Credits**, menu and app **StudioPass** (done in code). Rename the app in the marketplace developer portal, and the workflow actions that say "ClassKit" (needs a new app version).
 - Clean up the test sub-account: contacts ClassKit Test A/B/C, Yoga test appointments, the draft workflow "New Workflow : 1796479148522", and the stray "Member" record (`db.members.deleteOne({ contactId: "contacts" })`).
 
 ## Known limits (OK for v1)
 
-- A no-credit booking is created and then cancelled within seconds, because HighLevel's booking widget can't ask ClassKit first.
+- A no-credit booking is created and then cancelled within seconds, because HighLevel's booking widget can't ask StudioPass first.
 - Class calendars should use real class times. A 30-minute slot interval shows many "classes" on the public schedule.
 - Not built yet: app billing, family/shared packs, a member mobile app.

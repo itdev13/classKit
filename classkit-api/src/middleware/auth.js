@@ -30,7 +30,7 @@ function requireAdmin(req, res, next) {
 async function loadWorkspace(req, res, next) {
   try {
     const ws = await Workspace.findOne({ locationId: req.auth.locationId });
-    if (!ws) return res.status(404).json({ success: false, error: 'Workspace not found. Reinstall ClassKit.' });
+    if (!ws) return res.status(404).json({ success: false, error: 'Workspace not found. Reinstall StudioPass.' });
     req.ws = ws;
     return next();
   } catch (e) { return next(e); }

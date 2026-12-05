@@ -36,7 +36,7 @@ async function start() {
   const port = process.env.PORT || 3030;
   createApp().listen(port, () => {
     logger.info('='.repeat(44));
-    logger.info(`🎟️  ClassKit API on :${port}${String(process.env.GHL_MOCK) === 'true' ? '  (GHL_MOCK on)' : ''}`);
+    logger.info(`🎟️  StudioPass API on :${port}${String(process.env.GHL_MOCK) === 'true' ? '  (GHL_MOCK on)' : ''}`);
     logger.info('='.repeat(44));
   });
 }

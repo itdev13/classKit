@@ -93,9 +93,9 @@ export default function App() {
       <div className="center-screen">
         <div className="card narrow">
           <img src="/icon.svg" alt="" width="52" height="52" />
-          <h2>{phase === 'error' ? 'Something went wrong' : 'Install ClassKit'}</h2>
-          <p className="muted">{phase === 'error' ? error : 'Open ClassKit from your sub-account menu after installing it from the marketplace.'}</p>
-          {phase === 'error' ? <button className="btn primary" onClick={boot}>Try again</button> : <a className="btn primary" href={api.authorizeUrl()} target="_blank" rel="noreferrer">Install ClassKit</a>}
+          <h2>{phase === 'error' ? 'Something went wrong' : 'Install StudioPass'}</h2>
+          <p className="muted">{phase === 'error' ? error : 'Open StudioPass from your sub-account menu after installing it from the marketplace.'}</p>
+          {phase === 'error' ? <button className="btn primary" onClick={boot}>Try again</button> : <a className="btn primary" href={api.authorizeUrl()} target="_blank" rel="noreferrer">Install StudioPass</a>}
         </div>
       </div>
     );
@@ -107,7 +107,7 @@ export default function App() {
   if (phase === 'wizard') {
     return (
       <>
-        <SetupWizard isAdmin={isAdmin} notify={notify} onDone={() => { setPhase('app'); notify('ClassKit is live'); }} />
+        <SetupWizard isAdmin={isAdmin} notify={notify} onDone={() => { setPhase('app'); notify('StudioPass is live'); }} />
         <Toast toast={toast} onDone={clearToast} />
       </>
     );
@@ -120,7 +120,7 @@ export default function App() {
       <header className="topnav">
         <div className="brand">
           <BrandMark brand={session?.workspace?.brand} fallbackName={session?.workspace?.locationName} size={30} />
-          <div><strong>{session?.workspace?.brand?.name || session?.workspace?.locationName || 'Your studio'}</strong><small>ClassKit{isAdmin ? '' : ' · Staff'}</small></div>
+          <div><strong>{session?.workspace?.brand?.name || session?.workspace?.locationName || 'Your studio'}</strong><small>StudioPass{isAdmin ? '' : ' · Staff'}</small></div>
         </div>
         <nav className="tabs">
           {TABS.filter((t) => !t.admin || isAdmin).map((t) => (

@@ -35,13 +35,13 @@ router.post('/verify', wrap(async (req, res) => {
     locationId = String(req.body.locationId);
     logger.warn('⚠️ DEV LOGIN used (ALLOW_DEV_LOGIN=true) — must be off in production', { locationId });
   }
-  if (!locationId) return res.status(400).json({ success: false, error: 'Open ClassKit from inside a sub-account.' });
+  if (!locationId) return res.status(400).json({ success: false, error: 'Open StudioPass from inside a sub-account.' });
 
   const token = await OAuthToken.findActiveToken(locationId);
   if (!token) {
     const cl = await CompanyLocation.findCompanyByLocation(locationId);
     const devOk = String(process.env.ALLOW_DEV_LOGIN || '').toLowerCase() === 'true';
-    if (!cl && !devOk) return res.status(403).json({ success: false, connected: false, error: 'ClassKit is not installed on this sub-account.' });
+    if (!cl && !devOk) return res.status(403).json({ success: false, connected: false, error: 'StudioPass is not installed on this sub-account.' });
     companyId = companyId || cl?.companyId || null;
   } else {
     companyId = companyId || token.companyId;
