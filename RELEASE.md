@@ -1,0 +1,52 @@
+# Release checklist: v1.0
+
+Last full test: 5 Dec 2026, against the live API (`classkitapi.vaultsuite.store`) and app (`classkitapp.vaultsuite.store`) in the test sub-account.
+
+## Tested and passing
+
+| Area | How it was tested | Result |
+|---|---|---|
+| Automated suite | `cd classkit-api && npm test` | 25/25 pass |
+| Install + SSO in HighLevel | Opened the custom page | Pass |
+| Studio time zone and name auto-detected | Fresh workspace showed America/Tijuana | Pass |
+| Sell pack → credits | Members › Sell package | Pass |
+| Booking in HighLevel calendar takes a credit (webhook) | Booked in HighLevel's calendar | Pass |
+| No credits → booking cancelled | Booked a 0-credit contact | Pass |
+| Early cancel refunds the credit | Cancelled more than 2 h before class | Pass |
+| Book a member from ClassKit | Classes › Book a member | Pass (after the 422 fix) |
+| Waitlist auto-books the next person and charges them | Cancelled with a full class | Pass |
+| Kiosk check-in | Live kiosk, 555 010 0001 | Pass; appointment marked completed in HighLevel |
+| Contact sync | Contact shows ClassKit Credits = 8, expiry, `classkit-active` tag | Pass |
+| Public schedule + Book link | Live `/s/…` page | Pass |
+| Branding, currency, member search | Settings, Members | Pass |
+| Staff can't change settings or packages | API test (403) | Pass |
+| Staff opening a fresh install first doesn't become admin | API test with encrypted SSO | Pass |
+| Dev login refused in production | `POST /api/auth/verify {locationId}` → "SSO required" | Pass |
+| Admin API needs a valid session; forged token refused | 401 | Pass |
+| CORS blocks other sites, allows the app | Preflight checks | Pass |
+| Security headers (CSP, HSTS, nosniff) | `curl -I /health` | Pass |
+
+## Must do before release (blockers)
+
+1. **Turn on webhook signature enforcement.** A fake unsigned webhook is currently accepted.
+   - Check the server log for real HighLevel webhooks: you should see no `Webhook signature check FAILED` lines, and `GHL_WEBHOOK_ED25519_PUBLIC_KEY` must be set.
+   - Then set `WEBHOOK_VERIFY_ENFORCE=true` and restart.
+   - Verify: `curl -X POST https://classkitapi.vaultsuite.store/api/webhooks/ghl -H 'Content-Type: application/json' -d '{"type":"AppointmentCreate","locationId":"x"}'` must return **401**.
+2. **Redeploy the API** so `/health` shows the latest version: `"version": "0.1.0+d11348e"` or newer.
+3. **Reinstall ClassKit on the test sub-account** and check that the ClassKit workflow triggers and actions appear in Automation › Workflows. They didn't appear in the current install, which predates them. Then run one real workflow: trigger *Member checked in* → action *Add class credits* (1).
+4. **Server env:** `LOG_WEBHOOK_PAYLOADS=false`, `GHL_MOCK=false`, `ALLOW_DEV_LOGIN=false`, long random `JWT_SECRET`.
+5. **Marketplace listing** (it showed "Mandatory steps 2/5"): fill in Profile, Support, Pricing and Review details, then submit the app for review. Use the copy in `LAUNCH-KIT.md`.
+6. **Pricing:** decide free launch vs. the $29/$59/$99 plans. App billing isn't built yet; until it is, the app is effectively free.
+
+## Should do
+
+- In each test studio, turn **SMS** back on (it was turned off during testing).
+- Check the competitors visible in HighLevel's workflow search: **Appointment Packages & Credits**, **StudioTap**, **Punchkeep**. Make sure the listing's description says why ClassKit is different: group classes, waitlist auto-booking, kiosk, studio branding, website widget.
+- Decide the final name. The custom page is labelled "StudioPass" while the app is "ClassKit".
+- Clean up the test sub-account: contacts ClassKit Test A/B/C, Yoga test appointments, the draft workflow "New Workflow : 1796479148522", and the stray "Member" record (`db.members.deleteOne({ contactId: "contacts" })`).
+
+## Known limits (OK for v1)
+
+- A no-credit booking is created and then cancelled within seconds, because HighLevel's booking widget can't ask ClassKit first.
+- Class calendars should use real class times. A 30-minute slot interval shows many "classes" on the public schedule.
+- Not built yet: app billing, family/shared packs, a member mobile app.
