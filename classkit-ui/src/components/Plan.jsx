@@ -6,10 +6,17 @@ const usd = (n) => `$${Number(n || 0).toLocaleString('en-US', { maximumFractionD
 // Shown price, fixed in the UI for now (the marketplace plan is $299/month).
 const PLAN_PRICE = 299;
 const open = (url) => { if (url) window.open(url, '_blank', 'noopener'); };
+// The sub-account's Installed Apps page (plan, payment method, uninstall), on the same (white-label) host
+// as the upgrade link: .../v2/location/{id}/integration?selectedTab=installedApps
+const manageUrl = (data) => {
+  const src = data?.upgradeUrl || data?.enrolUrl || '';
+  const m = src.match(/^(https:\/\/[^/]+\/v2\/location\/[^/]+\/integration)/);
+  return m ? `${m[1]}?selectedTab=installedApps` : src;
+};
 
 const GATE_COPY = {
   none: ['Start your StudioPass plan', 'Subscribe to start selling packs, taking credits and running check-in for this studio.'],
-  past_due: ['Your last payment didn’t go through', 'Update your card in your sub-account’s billing settings, then click “Check again”. Members’ credits and history are safe.'],
+  past_due: ['Your last payment didn’t go through', 'Update the payment method for StudioPass, then click “Check again”. Members’ credits and history are safe.'],
   canceled: ['Your StudioPass plan has ended', 'Subscribe again to pick up where you left off. After uninstalling, your studio’s data is kept for 7 days, then permanently deleted.'],
   inactive: ['Your StudioPass plan isn’t active', 'Subscribe to keep using StudioPass. Members’ credits and history are safe.']
 };
@@ -25,8 +32,8 @@ export function SubscribeGate({ status, isAdmin, onRetry, notify }) {
 
   const [title, text] = GATE_COPY[status] || GATE_COPY.inactive;
   const plan = data?.plans?.[0];
-  // A failed payment is fixed in the sub-account's billing settings (the plan page can't change cards).
-  const url = data?.enrolUrl || data?.upgradeUrl;
+  // A failed payment is fixed from Installed Apps (it opens "Update payment method"); everything else is a (re)subscribe.
+  const url = status === 'past_due' ? manageUrl(data) : data?.enrolUrl || data?.upgradeUrl;
   const retry = async () => { setChecking(true); try { await onRetry(); } finally { setChecking(false); } };
 
   return (
@@ -43,14 +50,12 @@ export function SubscribeGate({ status, isAdmin, onRetry, notify }) {
               <div className="plan-price"><b>{usd(PLAN_PRICE)}</b><span>/month per sub-account</span></div>
             </div>
             <ul className="ticks">{plan.features.map((f) => <li key={f}>{f}</li>)}</ul>
-            {status === 'past_due' ? (
-              <p className="gate-note"><Icon name="alert" size={15} /> {isAdmin ? 'Go to Settings → Billing in your sub-account and update the card on file. You’ll get back in as soon as the payment goes through.' : 'Ask a sub-account admin to update the card in billing settings.'}</p>
-            ) : isAdmin ? (
-              <button className="btn primary block" onClick={() => (url ? open(url) : notify?.('Subscribe from the app’s page in the marketplace.', false))}>
-                {status === 'none' && data.trialDays ? `Subscribe · ${data.trialDays}-day free trial` : 'Subscribe'}
+            {isAdmin ? (
+              <button className="btn primary block" onClick={() => (url ? open(url) : notify?.('Open App Marketplace → Installed Apps in your sub-account.', false))}>
+                {status === 'past_due' ? 'Update payment' : status === 'none' && data.trialDays ? `Subscribe · ${data.trialDays}-day free trial` : 'Subscribe'}
               </button>
             ) : (
-              <p className="gate-note"><Icon name="alert" size={15} /> Ask a sub-account admin to subscribe. You’ll get in as soon as they do.</p>
+              <p className="gate-note"><Icon name="alert" size={15} /> {status === 'past_due' ? 'Ask a sub-account admin to update the payment method for StudioPass.' : 'Ask a sub-account admin to subscribe. You’ll get in as soon as they do.'}</p>
             )}
           </div>
         )}
@@ -98,9 +103,6 @@ export function PlanPanel({ notify }) {
             {cur.isTrial && typeof cur.trialDaysLeft === 'number' && <> Trial: <b>{cur.trialDaysLeft} day{cur.trialDaysLeft === 1 ? '' : 's'} left</b>. Billing starts automatically.</>}
           </div>
         </div>
-        <button className="btn" onClick={() => (data.upgradeUrl ? open(data.upgradeUrl) : notify?.('Manage billing from the app’s page in the marketplace.', false))}>
-          <Icon name="link" size={14} /> Manage billing
-        </button>
       </div>
       <div className="retention">
         <Icon name="alert" size={16} />
