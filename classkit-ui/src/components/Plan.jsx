@@ -3,11 +3,13 @@ import { api } from '../lib/api.js';
 import { Icon, Spinner } from './ui.jsx';
 
 const usd = (n) => `$${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+// Shown price, fixed in the UI for now (the marketplace plan is $299/month).
+const PLAN_PRICE = 299;
 const open = (url) => { if (url) window.open(url, '_blank', 'noopener'); };
 
 const GATE_COPY = {
   none: ['Start your StudioPass plan', 'Subscribe to start selling packs, taking credits and running check-in for this studio.'],
-  past_due: ['Your last payment didn’t go through', 'Update your payment to keep using StudioPass. Members’ credits and history are safe.'],
+  past_due: ['Your last payment didn’t go through', 'Update your card in your sub-account’s billing settings, then click “Check again”. Members’ credits and history are safe.'],
   canceled: ['Your StudioPass plan has ended', 'Subscribe again to pick up where you left off. After uninstalling, your studio’s data is kept for 7 days, then permanently deleted.'],
   inactive: ['Your StudioPass plan isn’t active', 'Subscribe to keep using StudioPass. Members’ credits and history are safe.']
 };
@@ -23,8 +25,8 @@ export function SubscribeGate({ status, isAdmin, onRetry, notify }) {
 
   const [title, text] = GATE_COPY[status] || GATE_COPY.inactive;
   const plan = data?.plans?.[0];
-  // A failed payment is fixed on the billing page; everything else is a (re)subscribe.
-  const url = status === 'past_due' ? data?.upgradeUrl || data?.enrolUrl : data?.enrolUrl || data?.upgradeUrl;
+  // A failed payment is fixed in the sub-account's billing settings (the plan page can't change cards).
+  const url = data?.enrolUrl || data?.upgradeUrl;
   const retry = async () => { setChecking(true); try { await onRetry(); } finally { setChecking(false); } };
 
   return (
@@ -38,12 +40,14 @@ export function SubscribeGate({ status, isAdmin, onRetry, notify }) {
           <div className="card plan-card">
             <div className="plan-head">
               <div><span className="small muted">Monthly plan</span><h2>{plan.name}</h2></div>
-              <div className="plan-price"><b>{usd(plan.priceUsd)}</b><span>/month per sub-account</span></div>
+              <div className="plan-price"><b>{usd(PLAN_PRICE)}</b><span>/month per sub-account</span></div>
             </div>
             <ul className="ticks">{plan.features.map((f) => <li key={f}>{f}</li>)}</ul>
-            {isAdmin ? (
+            {status === 'past_due' ? (
+              <p className="gate-note"><Icon name="alert" size={15} /> {isAdmin ? 'Go to Settings → Billing in your sub-account and update the card on file. You’ll get back in as soon as the payment goes through.' : 'Ask a sub-account admin to update the card in billing settings.'}</p>
+            ) : isAdmin ? (
               <button className="btn primary block" onClick={() => (url ? open(url) : notify?.('Subscribe from the app’s page in the marketplace.', false))}>
-                {status === 'past_due' ? 'Update payment' : status === 'none' && data.trialDays ? `Subscribe · ${data.trialDays}-day free trial` : 'Subscribe'}
+                {status === 'none' && data.trialDays ? `Subscribe · ${data.trialDays}-day free trial` : 'Subscribe'}
               </button>
             ) : (
               <p className="gate-note"><Icon name="alert" size={15} /> Ask a sub-account admin to subscribe. You’ll get in as soon as they do.</p>
@@ -90,7 +94,7 @@ export function PlanPanel({ notify }) {
         <div>
           <div className="plan-name">{plan?.name} <span className={`badge ${tone}`}>{label}</span></div>
           <div className="muted small">
-            {usd(plan?.priceUsd)} per month, billed through the marketplace.
+            {usd(PLAN_PRICE)} per month, billed through the marketplace.
             {cur.isTrial && typeof cur.trialDaysLeft === 'number' && <> Trial: <b>{cur.trialDaysLeft} day{cur.trialDaysLeft === 1 ? '' : 's'} left</b>. Billing starts automatically.</>}
           </div>
         </div>
