@@ -103,6 +103,12 @@ export function PlanPanel({ notify }) {
             {cur.isTrial && typeof cur.trialDaysLeft === 'number' && <> Trial: <b>{cur.trialDaysLeft} day{cur.trialDaysLeft === 1 ? '' : 's'} left</b>. Billing starts automatically.</>}
           </div>
         </div>
+        {/* Only when there's something to fix or set up: a failed payment, or a free trial (add a card before billing starts). */}
+        {(cur.status === 'past_due' || cur.status === 'trialing') && (
+          <button className="btn primary" onClick={() => { const u = manageUrl(data); return u ? open(u) : notify?.('Open App Marketplace → Installed Apps in your sub-account.', false); }}>
+            <Icon name="link" size={14} /> Manage payment
+          </button>
+        )}
       </div>
       <div className="retention">
         <Icon name="alert" size={16} />
