@@ -88,12 +88,20 @@ router.post('/ghl', async (req, res) => {
         break;
       }
       case 'UPDATE':
-      case 'APP_UPDATE':
+      case 'APP_UPDATE': {
         await Installation.updateMany(
           locationId ? { locationId, status: 'active' } : { companyId, status: 'active' },
-          { $set: { versionId: data.versionId || data.version || null } }
+          { $set: { versionId: data.versionId || data.version || null, ...(data.planId ? { planId: data.planId } : {}) } }
         );
+        // With a real plan and no live subscription: trial if never used, otherwise active (same rule as INSTALL).
+        if (locationId && data.planId) {
+          const cur = await subscriptionService.getStatus(locationId);
+          if (!['active', 'trialing'].includes(cur.status)) {
+            await subscriptionService.activate({ locationId, companyId, appId: data.appId, planId: data.planId, raw: data });
+          }
+        }
         break;
+      }
       case 'PLAN_CHANGE': {
         const planId = data.newPlanId || data.planId || null;
         await subscriptionService.activate({ locationId, companyId, appId: data.appId, planId, status: 'active', raw: data });

@@ -65,8 +65,9 @@ Same model as HelmDesk. The marketplace charges the customer; StudioPass mirrors
 | Event | Result |
 |---|---|
 | `INSTALL`, first time for this sub-account | Plan **trialing** for `TRIAL_DAYS` (3). Recorded in `TrialLedger` so a reinstall can't get a second trial |
-| `INSTALL`, sub-account already had a trial | Plan **active** |
-| Trial ends, no failure reported | After the trial plus a 4-day retry window, flipped to **active** (the marketplace sends nothing on a successful conversion) |
+| `INSTALL`, sub-account already had a trial | Plan **active** (re-subscribing; a failed charge arrives as `UNINSTALL`) |
+| `UPDATE` with a `planId`, no live plan | Same rule: **trialing** if the trial was never used, otherwise **active**. A live plan or trial is left alone |
+| Trial ends | Flipped to **active** as soon as the trial ends (the marketplace sends nothing on a successful conversion). If the charge fails, the marketplace sends `UNINSTALL`, which cancels it |
 | `APP_PAYMENT_STATUS` FAILED / COMPLETE | **past_due** (locked) / **active** (unlocked) |
 | `PLAN_CHANGE` | **active** on the new plan |
 | `UNINSTALL` | **canceled** (locked). All data is kept for 7 days; reinstalling within that time restores everything |

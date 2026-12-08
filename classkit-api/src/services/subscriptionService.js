@@ -31,8 +31,8 @@ const FEATURES = [
 
 const isRequired = () => String(process.env.SUBSCRIPTION_REQUIRED ?? 'true').toLowerCase() !== 'false';
 const TRIAL_DAYS = () => Number(process.env.TRIAL_DAYS || 3);
-// The marketplace retries a failed trial→paid charge for a few days before uninstalling; wait past that.
-const TRIAL_CONVERT_GRACE_DAYS = () => Number(process.env.TRIAL_CONVERT_GRACE_DAYS || 4);
+// When the trial ends it becomes paid straight away. If the charge fails the marketplace sends UNINSTALL, which cancels it.
+const TRIAL_CONVERT_GRACE_DAYS = () => Number(process.env.TRIAL_CONVERT_GRACE_DAYS || 0);
 const DAY = 24 * 60 * 60 * 1000;
 const clean = (name) => String(name || '').replace(/\s*\(Trial\)\s*$/i, '');
 
@@ -72,7 +72,7 @@ async function buildUrl(locationId, mode) {
   } catch { return ''; }
 }
 
-/** The marketplace usually sends nothing when a trial converts to paid; flip it ourselves after the retry window. */
+/** The marketplace usually sends nothing when a trial converts to paid; flip it ourselves once the trial ends. */
 async function maybeConvertExpiredTrial(sub) {
   if (!sub || sub.status !== 'trialing') return sub;
   const end = sub.trialEndsAt || sub.currentPeriodEnd;
@@ -91,8 +91,9 @@ class SubscriptionService {
   planForId(planId) { return planForId(planId); }
 
   /**
-   * INSTALL (no status) or PLAN_CHANGE (status 'active'). On a sub-account's first-ever install we grant our
-   * own trial and record it in TrialLedger (the marketplace's own trial field is unreliable).
+   * INSTALL / UPDATE (no status) or PLAN_CHANGE (status 'active').
+   * Trial never used (no TrialLedger row) → grant the free trial and record it.
+   * Trial already used → active straight away: they're re-subscribing, and a failed charge arrives as UNINSTALL.
    */
   async activate({ locationId, companyId, appId, planId, status, raw } = {}) {
     if (!database.isConnected()) return null;

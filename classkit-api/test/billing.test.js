@@ -77,13 +77,40 @@ test('payment failure locks the app; payment success restores it', async () => {
   assert.equal((await call('GET', '/api/members', null, token)).status, 200);
 });
 
-test('expired trial converts to active after the retry window', async () => {
+test('expired trial converts to active', async () => {
   await hook({ type: 'INSTALL', locationId: 'loc_c', planId: 'plan_89' });
   const old = new Date(Date.now() - 10 * 24 * 3600e3);
   await Subscription.updateOne({ locationId: 'loc_c' }, { trialEndsAt: old, currentPeriodEnd: old });
   const v = await login('loc_c');
   assert.equal(v.subscription.status, 'active');
   assert.equal(v.subscription.entitled, true);
+});
+
+test('trial becomes paid as soon as it ends; uninstall during the trial cancels it', async () => {
+  await hook({ type: 'INSTALL', locationId: 'loc_t', planId: 'plan_299' });
+  const justEnded = new Date(Date.now() - 60e3);
+  await Subscription.updateOne({ locationId: 'loc_t' }, { trialEndsAt: justEnded, currentPeriodEnd: justEnded });
+  assert.equal((await login('loc_t')).subscription.status, 'active', 'paid right after 3 days, no extra wait');
+
+  await hook({ type: 'INSTALL', locationId: 'loc_u', planId: 'plan_299' });
+  await hook({ type: 'UNINSTALL', locationId: 'loc_u' });
+  assert.equal((await login('loc_u')).subscription.entitled, false);
+});
+
+test('UPDATE with a plan: trial if never used, active if it was', async () => {
+  // Installed before pricing existed: no subscription, no trial used yet.
+  await hook({ type: 'UPDATE', locationId: 'loc_new', planId: 'plan_299', versionId: 'v2' });
+  assert.equal((await login('loc_new')).subscription.status, 'trialing');
+
+  // Trial used, then uninstalled; coming back via UPDATE re-subscribes without a new trial.
+  await hook({ type: 'INSTALL', locationId: 'loc_back', planId: 'plan_299' });
+  await hook({ type: 'UNINSTALL', locationId: 'loc_back' });
+  await hook({ type: 'UPDATE', locationId: 'loc_back', planId: 'plan_299', versionId: 'v2' });
+  assert.equal((await login('loc_back')).subscription.status, 'active');
+
+  // A plain version update never touches a live trial.
+  await hook({ type: 'UPDATE', locationId: 'loc_new', planId: 'plan_299', versionId: 'v3' });
+  assert.equal((await login('loc_new')).subscription.status, 'trialing');
 });
 
 test('public pages and webhooks keep working without a plan', async () => {
